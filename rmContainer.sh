@@ -1,38 +1,37 @@
 #!/bin/bash
 
-# Verifica se foi fornecido o ID do container como argumento
+# Verify a container ID was provided as an argument
 if [ $# -eq 0 ]; then
-  echo "Informe o ID do container como argumento."
+  echo "Provide the container ID as an argument."
   exit 1
 fi
 
-# Define o ID do container
+# Container ID
 container_id="$1"
 
-# Para o container específico, se estiver em execução
-docker stop "$container_id"
+docker stop "$container_id" 2>/dev/null || true
 
-# Obtém todos os volumes associados ao container
+# All volumes associated with the container
 volumes=$(docker volume ls -q -f "label=com.docker.compose.project=$container_id")
 
-# Obtém todas as imagens associadas ao container
-imagens=$(docker ps --filter "id=$container_id" --format "{{.Image}}")
+# All images associated with the container
+images=$(docker ps --filter "id=$container_id" --format "{{.Image}}")
 
-# Remove o container específico
+# Remove the specific container
 docker rm "$container_id"
 
-# Remove os volumes associados ao container
+# Remove volumes associated with the container
 for volume in $volumes; do
-  docker volume rm "$volume"
+  docker volume rm "$volume" 2>/dev/null || true
 done
 
-# Remove as imagens associadas ao container
-for imagem in $imagens; do
-  docker image rm "$imagem"
+for image in $images; do
+  docker image rm "$image" 2>/dev/null || true
 done
 
-# Remove as redes associadas ao container, se existirem
-docker network inspect "$container_id" >/dev/null 2>&1
-if [ $? -eq 0 ]; then
-  docker network rm $(docker network ls -q -f "label=com.docker.compose.project=$container_id")
+if docker network inspect "$container_id" >/dev/null 2>&1; then
+  mapfile -t networks < <(docker network ls -q -f "label=com.docker.compose.project=$container_id")
+  if ((${#networks[@]})); then
+    docker network rm "${networks[@]}" 2>/dev/null || true
+  fi
 fi

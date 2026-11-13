@@ -2,24 +2,24 @@
 okf_version: "0.2"
 ---
 
-# Índice
+# Index
 
-## Entrada
+## Entry
 
-- [AGENTS.md](AGENTS.md) — Leia este arquivo no início de cada tarefa neste repositório.
+- [AGENTS.md](AGENTS.md) — Read this file at the start of every task in this repository.
 
-## Regras
+## Rules
 
-- [rules/index.md](rules/index.md) — Leia este índice antes de editar um Script.
+- [rules/index.md](rules/index.md) — Read this index before editing a Script.
 
 ## Skills
 
-- [skills/index.md](skills/index.md) — Leia este índice quando a tarefa pede um procedimento repetível.
+- [skills/index.md](skills/index.md) — Read this index when the task calls for a repeatable procedure.
 
 ## ADRs
 
-- [adr/index.md](adr/index.md) — Leia este índice antes de mudar uma decisão estrutural.
+- [adr/index.md](adr/index.md) — Read this index before changing a structural decision.
 
 ## Specs
 
-- [specs/index.md](specs/index.md) — Leia este índice antes de especificar ou alterar comportamento.
+- [specs/index.md](specs/index.md) — Read this index before specifying or changing behavior.

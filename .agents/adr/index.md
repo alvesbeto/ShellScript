@@ -1,9 +1,9 @@
 # ADRs
 
-- [0001-record-architecture-decisions.md](0001-record-architecture-decisions.md) — Leia este arquivo antes de criar ou substituir um ADR.
-- [0002-catalogo-de-scripts.md](0002-catalogo-de-scripts.md) — Leia este arquivo antes de extrair biblioteca ou mover Script.
-- [0003-guarda-de-root.md](0003-guarda-de-root.md) — Leia este arquivo antes de alterar a Guarda de root.
-- [0004-cdn-jsdelivr.md](0004-cdn-jsdelivr.md) — Leia este arquivo antes de alterar URL de invocação.
-- [0005-apache-no-desktop.md](0005-apache-no-desktop.md) — Leia este arquivo antes de alterar Apache, Nginx ou PHP.
-- [0006-canal-de-instalacao-do-cursor.md](0006-canal-de-instalacao-do-cursor.md) — Leia este arquivo antes de alterar `cursor.sh`.
-- [0007-correcoes-do-catalogo.md](0007-correcoes-do-catalogo.md) — Leia este arquivo antes de mudar PHP, a função `chamar_ferramenta` ou o fim do servidor.
+- [0001-record-architecture-decisions.md](0001-record-architecture-decisions.md) — Read this file before creating or superseding an ADR.
+- [0002-script-catalog.md](0002-script-catalog.md) — Read this file before extracting a library or moving a Script.
+- [0003-root-guard.md](0003-root-guard.md) — Read this file before changing the root guard.
+- [0004-cdn-jsdelivr.md](0004-cdn-jsdelivr.md) — Read this file before changing invocation URLs.
+- [0005-apache-no-desktop.md](0005-apache-no-desktop.md) — Read this file before changing Apache, Nginx, or PHP.
+- [0006-cursor-install-channel.md](0006-cursor-install-channel.md) — Read this file before changing `cursor.sh`.
+- [0007-catalog-fixes.md](0007-catalog-fixes.md) — Read this file before changing PHP, the `call_tool` function, or server completion.

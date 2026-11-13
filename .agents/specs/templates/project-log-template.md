@@ -1,25 +1,25 @@
 ---
 type: Specification
-title: "Template de log de projeto"
-description: "REGRA DE ROTEAMENTO: Use este arquivo como cópia ao abrir PROJECT_LOG de feature longa. Não carregue este arquivo para uma Ferramenta de um arquivo só."
+title: "Project log template"
+description: "ROUTING RULE: Use this file as a copy when opening a long-feature PROJECT_LOG. Do not load this file for a single-file Tool."
 tags: [template, log]
 scope: "specs/features/**"
 ---
 
 # PROJECT_LOG: [module-id]
 
-Grave o checkpoint mais recente no topo.
+Record the latest checkpoint at the top.
 
 ## YYYY-MM-DD: [checkpoint]
 
-- Feito: grave o passo concluído.
-- Arquivos: liste os caminhos.
-- Verificação: grave o comando e o resultado.
-- Descartado: grave o caminho que não será repetido.
-- Próximo: grave o próximo passo aprovado.
+- Done: record the completed step.
+- Files: list paths.
+- Verification: record the command and result.
+- Discarded: record the path that will not be repeated.
+- Next: record the next approved step.
 
-## Decisões locais
+## Local decisions
 
-Grave decisão de feature em `DECISIONS.md` ao lado deste log.
+Record feature decisions in `DECISIONS.md` next to this log.
 
-Não duplique ADR estrutural aqui. Aponte o ADR em `.agents/adr/`.
+Do not duplicate structural ADRs here. Point to the ADR in `.agents/adr/`.

@@ -1,30 +1,30 @@
 ---
 type: Decision
-title: "Registrar decisões de arquitetura"
-description: "REGRA DE ROTEAMENTO: Use este arquivo antes de criar ou substituir um ADR. Não carregue este arquivo para editar um Script."
-tags: [adr, processo]
+title: "Record architecture decisions"
+description: "ROUTING RULE: Use this file before creating or superseding an ADR. Do not load this file to edit a Script."
+tags: [adr, process]
 ---
 
-# ADR 0001: Registrar decisões de arquitetura
+# ADR 0001: Record architecture decisions
 
-Status: aceito
+Status: accepted
 
-Data: 2026-10-21
+Date: 2026-10-21
 
-## Contexto
+## Context
 
-O repositório não tinha registro de decisões. Regras antigas estavam em `.cursor/rules/*.mdc`.
+The repository had no decision log. Old rules lived in `.cursor/rules/*.mdc`.
 
-## Decisão
+## Decision
 
-- Grave cada decisão estrutural em `.agents/adr/`.
-- Numere o arquivo com quatro dígitos.
-- Não apague um ADR aceito.
-- Marque um ADR substituído com status `superseded`.
-- Aponte o ADR novo no ADR antigo.
+- Record each structural decision in `.agents/adr/`.
+- Number files with four digits.
+- Do not delete an accepted ADR.
+- Mark a superseded ADR with status `superseded`.
+- Point to the new ADR from the old one.
 
-## Consequências
+## Consequences
 
-- O agente lê `adr/index.md` antes de mudar uma decisão.
-- O agente cria um ADR novo quando a decisão muda.
-- As regras `.mdc` antigas não voltam para `.cursor/rules/`.
+- The agent reads `adr/index.md` before changing a decision.
+- The agent creates a new ADR when the decision changes.
+- Old `.mdc` rules do not return to `.cursor/rules/`.

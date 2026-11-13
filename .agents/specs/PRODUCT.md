@@ -1,50 +1,56 @@
 ---
 type: Specification
-title: "Comportamento do catálogo"
-description: "REGRA DE ROTEAMENTO: Use este arquivo antes de mudar comportamento do operador. Não carregue para consultar só sintaxe Bash."
-tags: [produto, comportamento]
+title: "Catalog behavior"
+description: "ROUTING RULE: Use this file before changing operator-visible behavior. Do not load for Bash syntax only."
+tags: [product, behavior]
 scope: "*.sh"
 ---
 
-# Produto
+# Product
 
-O operador provisiona um Linux da família Debian. O operador executa um Script na raiz ou pela CDN, sem clonar o repositório.
+The operator provisions Debian-family Linux. The operator runs a Script at the repository root or via the CDN, without cloning the repository.
 
-## Fluxos
+## Flows
 
-1. O operador copia o bloco curl ou wget do README.
-2. O Script recusa root quando possui Guarda de root.
-3. O Script pede codinome, token, usuário Git ou domínio quando a Ferramenta exige entrada.
-4. O Script instala pacotes com `sudo`.
-5. O Script pede uma tecla e encerra. `UbuntuServerInstall.sh` não reinicia a máquina.
+1. The operator copies the curl or wget block from the README.
+2. The Script rejects root when it has a root guard.
+3. The Script prompts for codename, token, Git user, or domain when the Tool requires input.
+4. The Script installs packages with `sudo`.
+5. The Script waits for a keypress and exits. `UbuntuServerInstall.sh` does not reboot the machine.
 
-## Entradas do operador
+## Operator inputs
 
-- `docker.sh` pede o codinome Ubuntu: `focal`, `jammy` ou `noble`.
-- `ngrok.sh` pede o token. O Script não guarda um token padrão ativo.
-- `DebianBasedInstall.sh` pede usuário e e-mail Git.
-- `cursor.sh` pede o canal `1` (`.deb`) ou `2` (AppImage).
-- `UbuntuServerInstall.sh` pede o domínio. Domínio vazio encerra o Script.
-- `rmContainer.sh` exige o ID do container em `$1`.
+- `docker.sh` asks for the Ubuntu codename: `focal`, `jammy`, or `noble`.
+- `ngrok.sh` asks for the token. The Script does not store a default active token.
+- `DebianBasedInstall.sh` does not collect or store Git identity (install-only).
+- `cursor.sh` downloads the stable `.deb` from the Cursor API and updates with `apt install` (without removing the previous install).
+- `UbuntuServerInstall.sh` asks for the domain. An empty domain exits the Script.
+- `rmContainer.sh` requires the container ID in `$1`.
 
-## Comportamento por grupo
+## Behavior by group
 
-- Perfil de desktop: atualiza APT, adiciona repositórios, instala pacotes e baixa `.deb`.
-- `php8.sh`: instala PHP 8.5 e remove o Apache.
-- `UbuntuServerInstall.sh`: instala PHP 8.5, Apache e MariaDB. O Script mantém o Apache.
-- `removeApacheNginx.sh`: para Apache e Nginx e remove os pacotes.
-- `postman.sh`: extrai o Postman em `/opt/Postman` e grava o atalho desktop.
-- `zsh.sh`: define Zsh como shell e copia `p10k configure` para a área de transferência.
-- `wine.sh`: cria prefixo Wine 32 bits em `$HOME/.wine`.
+- Desktop profile: updates APT in a few rounds, adds repositories, iterates `PROGRAMAS_PARA_INSTALAR` with one `sudo apt install <package> -y` per item, and downloads `.deb` files (one `apt install` per file).
+- `php8.sh`: installs PHP 8.5 and removes Apache.
+- `UbuntuServerInstall.sh`: installs PHP 8.5, Apache, and MariaDB. The Script keeps Apache.
+- `removeApacheNginx.sh`: stops Apache and Nginx and removes packages in a single `apt remove`.
+- `anydesk.sh` and desktop profiles that include it follow `deb.anydesk.com/howto.html`.
+- `postman.sh`: extracts Postman to `/opt/Postman` (legacy); `UbuntuBasedInstall.sh` installs `com.getpostman.Postman` via Flatpak.
+- `apidog.sh`: installs Apidog from the official `.deb` zip (no Flathub Flatpak).
+- `claude-code.sh`: installs `claude-code` from Anthropic's stable APT repository.
+- `UbuntuBasedInstall.sh`: Flatpak catalog (Postman, VS Code, Termius, FileZilla, Steam, Spotify, Discord, ATLauncher, LM Studio, OBS, Telegram, OpenCode, Bruno) and FlatPark (Antigravity + Antigravity IDE); LibreOffice outside the catalog; covers Linux Mint in the same script.
+- `zsh.sh`: sets Zsh as the shell and copies `p10k configure` to the clipboard.
+- `wine.sh`: creates a 32-bit Wine prefix in `$HOME/.wine`.
 
-## Critérios de aceite do catálogo atual
+## Acceptance criteria for the current catalog
 
-- O README executa curl e wget com `bash -c` para UbuntuBasedInstall, docker, cursor e ngrok.
-- A URL pública usa `cdn.jsdelivr.net/gh/alvesbeto/ShellScript@master/`.
-- Script com Guarda de root encerra quando `EUID` é 0.
-- `bash -n` passa em cada Script alterado.
+- The README shows curl and wget with `bash -c` for UbuntuBasedInstall, docker, cursor, and ngrok.
+- The public URL uses `cdn.jsdelivr.net/gh/alvesbeto/ShellScript@master/`.
+- A Script with a root guard exits when `EUID` is 0.
+- `bash -n` passes on each changed Script.
 
-## Fora do comportamento ativo
+## Outside active behavior
 
-- `UbuntuServerInstall.sh` não instala Keycloak e não clona repositório de aplicação.
-- O XAMPP dentro de `UbuntuBasedInstall.sh` está comentado. O instalador ativo é `XamppInstall.sh`.
+- `UbuntuServerInstall.sh` does not install Keycloak or clone an application repository.
+- XAMPP: only `XamppInstall.sh` (5.6.40); the desktop profile does not install or call that script.
+- `nvm.sh`: NVM in `~/.nvm`, active Node LTS, block in `.bashrc` and `.zshrc`; removes APT `nodejs` if present.
+- `antares-feature-deb.sh`: downloads a pre-built Antares `.deb` (feature/runCommandAtLine build) from Google Drive, removes any installed `antares` package, and installs via `apt`. No local Node/electron-builder build. `UbuntuBasedInstall.sh` still calls it after `nvm.sh` on the desktop profile (order only; Antares no longer depends on nvm).

@@ -1,41 +1,41 @@
 ---
 type: Rule
-title: "Padrões de arquitetura"
-description: "REGRA DE ROTEAMENTO: Use este arquivo antes de criar, dividir ou extrair um Script. Não carregue este arquivo para corrigir só a sintaxe."
-tags: [arquitetura, script]
+title: "Architecture patterns"
+description: "ROUTING RULE: Use this file before creating, splitting, or extracting a Script. Do not load this file to fix syntax only."
+tags: [architecture, script]
 scope: "*.sh"
 ---
 
-# Padrões de arquitetura
+# Architecture patterns
 
-O repositório não usa camadas, DDD, MVC nem Clean Architecture.
+The repository does not use layers, DDD, MVC, or Clean Architecture.
 
-## Catálogo plano
+## Flat catalog
 
-- Coloque cada Script na raiz.
-- Crie um Script por Ferramenta.
-- Crie um Script por Perfil de distro.
-- Não extraia biblioteca compartilhada.
-- Mantenha o fluxo linear na Ferramenta.
-- Use `chamar_ferramenta` só em `UbuntuBasedInstall.sh`. Veja ADR 0007.
+- Place each Script at the repository root.
+- Create one Script per Tool.
+- Create one Script per distro profile.
+- Do not extract a shared library.
+- Keep linear flow in the Tool.
+- Use `call_tool` only in `UbuntuBasedInstall.sh`. See ADR 0007.
 
-## Direção de dependência
+## Dependency direction
 
-- Um Perfil de distro pode chamar uma Ferramenta.
-- Uma Ferramenta não chama um Perfil de distro.
-- `chamar_ferramenta` executa o arquivo local quando ele existe.
-- `chamar_ferramenta` usa a CDN quando o arquivo local não existe.
+- A distro profile may call a Tool.
+- A Tool does not call a distro profile.
+- `call_tool` runs the local file when it exists.
+- `call_tool` uses the CDN when the local file does not exist.
 
-## Padrões presentes
+## Patterns in use
 
-- Guarda de root: o Script encerra quando `EUID` é 0. Veja ADR 0003.
-- Estratégia por arquivo: cada distro tem o próprio Perfil de distro.
-- Esqueleto repetido: os Perfis de distro copiam a mesma sequência APT.
-- Entrada interativa: `read` coleta codinome, token ou domínio.
-- Argumento posicional: `rmContainer.sh` exige o ID do container em `$1`.
+- Root guard: the Script exits when `EUID` is 0. See ADR 0003.
+- Per-file strategy: each distro has its own distro profile.
+- Repeated skeleton: distro profiles copy the same APT sequence.
+- Interactive input: `read` collects codename, token, or domain.
+- Positional argument: `rmContainer.sh` requires the container ID in `$1`.
 
-## Proibido nesta arquitetura
+## Forbidden in this architecture
 
-- Não una Perfis de distro em um Script só.
-- Não introduza `set -euo pipefail` em Script existente sem aprovação.
-- Não mova Script para subpasta.
+- Do not merge distro profiles into a single Script.
+- Do not introduce `set -euo pipefail` in an existing Script without approval.
+- Do not move a Script into a subfolder.

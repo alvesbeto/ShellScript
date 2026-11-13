@@ -1,58 +1,57 @@
 ---
 type: Rule
-title: "Convenções Bash e APT"
-description: "REGRA DE ROTEAMENTO: Use este arquivo antes de editar um arquivo `.sh`. Não carregue este arquivo para escrever uma Spec."
-tags: [bash, apt, convencoes]
+title: "Bash and APT conventions"
+description: "ROUTING RULE: Use this file before editing a `.sh` file. Do not load this file to write a Spec."
+tags: [bash, apt, conventions]
 scope: "*.sh"
 ---
 
-# Convenções Bash e APT
+# Bash and APT conventions
 
 ## Shebang
 
-- Script novo usa `#!/usr/bin/env bash`.
-- `rmContainer.sh` usa `#!/bin/bash`. Preserve esse shebang.
+- New Scripts use `#!/usr/bin/env bash`.
+- `rmContainer.sh` uses `#!/bin/bash`. Preserve that shebang.
 
-## Guarda de root
+## Root guard
 
-Copie este bloco para Ferramenta nova:
+Copy this block for a new Tool:
 
 ```bash
 if [[ $EUID -eq 0 ]]; then
   clear
-  echo "                       !!! ATENÇÃO !!!"
-  echo "              NÃO execute este script como root!"
-  echo "              Presione qualquer tecla para sair..."
+  echo "                       !!! WARNING !!!"
+  echo "              DO NOT run this script as root!"
+  echo "              Press any key to exit..."
   read -s -n 1 -p " "
   exit
 fi
 ```
 
-Scripts sem Guarda de root: `composer.sh`, `removeApacheNginx.sh`, `rmContainer.sh`, `UbuntuServerInstall.sh`.
+Scripts without a root guard: `composer.sh`, `removeApacheNginx.sh`, `rmContainer.sh`, `UbuntuServerInstall.sh`.
 
-Não adicione a Guarda de root nesses quatro Scripts sem aprovação.
+Do not add the root guard to those four Scripts without approval.
 
-## Forma do Script
+## Script shape
 
-- Escreva mensagens ao operador em português.
-- `cursor.sh` está em inglês. Preserve o idioma desse Script.
-- Declare URL e entrada no bloco `# ----------------------------- VARIÁVEIS ----------------------------- #`.
-- Marque cada etapa com um comentário `##`.
-- Encerre Ferramenta nova com `read -s -n 1` e `exit`.
-- Peça segredo com `read`. Não grave o segredo no Script.
-- Use `sudo` nos comandos APT. O Script em si recusa root quando tem Guarda de root.
-- Atualize o índice APT depois de adicionar um repositório APT.
+- Write operator-facing messages in English.
+- Declare URLs and input in the `# ----------------------------- VARIABLES ----------------------------- #` block.
+- Mark each step with a `##` comment.
+- End a new Tool with `read -s -n 1` and `exit`.
+- Prompt for secrets with `read`. Do not store secrets in the Script.
+- Use `sudo` on APT commands. The Script itself rejects root when it has a root guard.
+- Update the APT index after adding an APT repository.
 
-## Caminhos
+## Paths
 
-- Use `$HOME` ou `$PASTA_USUARIO`.
-- Não grave um caminho `/home/<usuário>`.
+- Use `$HOME` or `$USER_HOME`.
+- Do not hardcode a `/home/<user>` path.
 
-## Invocação pública
+## Public invocation
 
-O README publica este formato:
+The README publishes this format:
 
 `bash -c "$(curl -fsSL https://cdn.jsdelivr.net/gh/alvesbeto/ShellScript@master/<Script>)"`
 
-- Execute o Script com `bash`. `/bin/sh` é dash e rejeita `[[`.
-- Não troque `@master` sem aprovação. O branch Git local é `main`.
+- Run the Script with `bash`. `/bin/sh` is dash and rejects `[[`.
+- Do not change `@master` without approval. The local Git branch is `main`.

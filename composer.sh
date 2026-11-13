@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
 
-# mensagem de inicio
 echo " "
-echo "Atualizando o sistema..."
+echo "Installing Composer..."
 echo " "
 
-## Instalacao Composer #
-echo " "
-echo "Instalando o Composer..."
-echo " "
-php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
-php composer-setup.php
-php -r "unlink('composer-setup.php');"
-sudo mv composer.phar /usr/local/bin/composer
+tmp_composer="$(mktemp -d)"
+(
+  cd "$tmp_composer" || exit 1
+  php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
+  php composer-setup.php
+  php -r "unlink('composer-setup.php');"
+  sudo mv composer.phar /usr/local/bin/composer
+)
+rm -rf "$tmp_composer"
 composer self-update
 
 echo " "
-echo "Atualizações concluídas"
-read -s -n 1 -p "Pressione Enter para sair..."
+echo "Updates completed"
+read -s -n 1 -p "Press Enter to exit..."
 exit

@@ -1,38 +1,37 @@
 ---
 type: Skill
 name: add-distro-profile
-title: "Criar Perfil de distro"
-description: "REGRA DE ROTEAMENTO: Use esta skill para criar um Perfil de distro novo. Não carregue para criar uma Ferramenta."
+title: "Create distro profile"
+description: "ROUTING RULE: Use this skill to create a new distro profile. Do not load to create a Tool."
 tags: [script, distro, scaffolding]
 ---
 
-# Criar Perfil de distro
+# Create distro profile
 
-## Pré-condição
+## Precondition
 
-- Leia `rules/01-architecture-patterns.md`.
-- Escolha o Perfil de distro mais próximo como origem da cópia.
+- Read `rules/01-architecture-patterns.md`.
+- Choose the closest distro profile as the copy source.
 
-## Origem da cópia
+## Copy source
 
-- Desktop Ubuntu: `UbuntuBasedInstall.sh`
-- Desktop Debian: `DebianBasedInstall.sh`
-- Desktop Mint: `MintInstall.sh`
-- Servidor Ubuntu: `UbuntuServerInstall.sh`
+- Ubuntu desktop (includes Mint): `UbuntuBasedInstall.sh`
+- Debian desktop: `DebianBasedInstall.sh`
+- Ubuntu server: `UbuntuServerInstall.sh`
 
-## Passos
+## Steps
 
-1. Copie o Perfil de distro mais próximo para um arquivo novo na raiz.
-2. Mantenha a Guarda de root quando a origem a possui.
-3. Troque codinome APT, lista de pacotes e versão do PHP só nesse arquivo.
-4. Não extraia biblioteca compartilhada.
-5. Não una este perfil com outro Perfil de distro.
-6. Registre o módulo em `CAPABILITY_MAP.md`.
-7. Atualize `PRODUCT.md` e `TECH.md`.
-8. Adicione curl e wget no README quando o perfil for público.
-9. Execute `bash -n` no arquivo novo.
+1. Copy the closest distro profile to a new file at the repository root.
+2. Keep the root guard when the source has it.
+3. Change APT codename, package list, and PHP version only in that file.
+4. Do not extract a shared library.
+5. Do not merge this profile with another distro profile.
+6. Register the module in `CAPABILITY_MAP.md`.
+7. Update `PRODUCT.md` and `TECH.md`.
+8. Add curl and wget blocks to the README when the profile is public.
+9. Run `bash -n` on the new file.
 
-## Pare
+## Stop
 
-- Pare e peça aprovação antes de remover Apache, Nginx ou PHP.
-- Pare e peça aprovação antes de chamar outra Ferramenta pela CDN.
+- Stop and ask for approval before removing Apache, Nginx, or PHP.
+- Stop and ask for approval before calling another Tool via the CDN.

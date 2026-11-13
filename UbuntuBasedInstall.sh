@@ -2,293 +2,320 @@
 
 if [[ $EUID -eq 0 ]]; then
   clear
-  echo "                       !!! ATENÇÃO !!!"
-  echo "              NÃO execute este script como root!"
-  echo "              Presione qualquer tecla para sair..."
+  echo "                       !!! WARNING !!!"
+  echo "              DO NOT run this script as root!"
+  echo "              Press any key to exit..."
   read -s -n 1 -p " "
   exit
 fi
 
-# ----------------------------- VARIÁVEIS ----------------------------- #
+# ----------------------------- VARIABLES ----------------------------- #
 
-sudo apt install git -y
+USER_HOME=$HOME
+if [[ -r /etc/os-release ]]; then
+  # shellcheck source=/dev/null
+  . /etc/os-release
+fi
+UBUNTU_CODENAME="${UBUNTU_CODENAME:-$(lsb_release -cs 2>/dev/null || echo noble)}"
 
-PASTA_USUARIO=$HOME
-
-PPA_GIMP="ppa:ubuntuhandbook1/gimp"
-PPA_LIBRE="ppa:libreoffice/ppa"
 PPA_INKS="ppa:inkscape.dev/stable"
 PPA_PHP="ppa:ondrej/php"
 PPA_GRAPHICS_DRIVERS="ppa:graphics-drivers/ppa"
 
-URL_WINE_KEY="https://dl.winehq.org/wine-builds/winehq.key"
-URL_PPA_WINE="https://dl.winehq.org/wine-builds/ubuntu/"
+# .deb with stable URL (redirects to current build)
 URL_GOOGLE_CHROME="https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb"
-URL_4K_VIDEO_DOWNLOADER="https://dl.4kdownload.com/app/4kvideodownloader_4.18.5-1_amd64.deb"
 URL_FDM="https://dn3.freedownloadmanager.org/6/latest/freedownloadmanager.deb"
-URL_SKYPE="https://go.skype.com/skypeforlinux-64.deb"
-URL_TERMIUS="https://autoupdate.termius.com/linux/Termius.deb"
-URL_WORKB="https://dev.mysql.com/get/Downloads/MySQLGUITools/mysql-workbench-community_8.0.40-1ubuntu24.04_amd64.deb"
-URL_WORKB2="https://dev.mysql.com/get/Downloads/MySQLGUITools/mysql-workbench-community-dbgsym_8.0.40-1ubuntu24.04_amd64.deb"
 
-DIRETORIO_DOWNLOADS="$PASTA_USUARIO/Downloads/programas"
+# MySQL Workbench: fixed version 8.0.47 (.deb varies by Ubuntu codename)
+case "$UBUNTU_CODENAME" in
+  jammy) WORKBENCH_SUFFIX=ubuntu22.04 ;;
+  noble) WORKBENCH_SUFFIX=ubuntu24.04 ;;
+  oracular | questing) WORKBENCH_SUFFIX=ubuntu24.10 ;;
+  *) WORKBENCH_SUFFIX=ubuntu24.04 ;;
+esac
+URL_WORKB="https://dev.mysql.com/get/Downloads/MySQLGUITools/mysql-workbench-community_8.0.47-1${WORKBENCH_SUFFIX}_amd64.deb"
+
+DOWNLOADS_DIR="$USER_HOME/Downloads/programs"
 CDN_BASE="https://cdn.jsdelivr.net/gh/alvesbeto/ShellScript@master"
 
-chamar_ferramenta() {
-  local nome="$1"
-  local caminho
-  caminho="$(dirname "${BASH_SOURCE[0]}")/$nome"
-  if [[ -f "$caminho" ]]; then
-    bash "$caminho"
+PRE_REPO_PACKAGES=(
+  curl wget software-properties-common apt-transport-https ca-certificates gnupg git xclip
+)
+
+# Operator-requested catalog (Flatpak Flathub; Antigravity via FlatPark)
+FLATHUB_APPS=(
+  com.getpostman.Postman
+  com.visualstudio.code
+  com.termius.Termius
+  org.filezillaproject.Filezilla
+  com.valvesoftware.Steam
+  com.spotify.Client
+  com.discordapp.Discord
+  com.atlauncher.ATLauncher
+  ai.lmstudio.lm-studio
+  com.obsproject.Studio
+  org.telegram.desktop
+  ai.opencode.opencode
+  com.usebruno.Bruno
+)
+
+FLATPARK_APPS=(
+  com.google.Antigravity
+  com.google.AntigravityIDE
+)
+
+PACKAGES_TO_INSTALL=(
+  numlockx apt-transport-https build-essential dos2unix
+  language-pack-gnome-pt language-pack-kde-pt language-pack-pt-base
+  winff guvcview flameshot ratbagd gimp gimp-gmic gmic gimp-plugin-registry
+  p7zip-rar p7zip-full lzma lzma-dev rar unrar-free p7zip ark ncompress qtbase5-dev
+  vlc vlc-l10n gdebi-core gparted inkscape audacity
+  firefox-locale-pt ttf-mscorefonts-installer ubuntu-restricted-extras libdvd-pkg ffmpeg
+  libavcodec-extra libdvdcss2 gpart libvulkan1 libvulkan1:i386 libgnutls30:i386 libldap2:i386
+  libgpg-error0:i386 libxml2:i386 libasound2-plugins:i386 libsdl2-2.0-0:i386 libfreetype6:i386
+  libdbus-1-3:i386 libsqlite3-0:i386 network-manager-openvpn vim clang cmake
+  ninja-build pkg-config libgtk-3-dev liblzma-dev wget gcc g++ make balena-etcher-electron
+  anydesk zsh net-tools samba xrdp git git-flow openssl mcrypt
+)
+
+call_tool() {
+  local name="$1"
+  local path
+  path="$(dirname "${BASH_SOURCE[0]}")/$name"
+  if [[ -f "$path" ]]; then
+    bash "$path"
     return
   fi
-  bash -c "$(curl -fsSL "$CDN_BASE/$nome")"
+  bash -c "$(curl -fsSL "$CDN_BASE/$name")"
 }
 
-## Removendo travas eventuais do apt ##
-sudo rm /var/lib/dpkg/lock-frontend
-sudo rm /var/cache/apt/archives/lock
+sanitize_cursor_repository() {
+  local list_file="/etc/apt/sources.list.d/cursor.list"
+  local keyring="/etc/apt/keyrings/cursor.gpg"
 
-## Adicionando/Confirmando arquitetura de 32 bits ##
+  if [[ ! -f "$list_file" ]]; then
+    return 0
+  fi
+
+  if ! curl -fsI "https://downloads.cursor.com/aptrepo/dists/stable/InRelease" 2>/dev/null | grep -qE 'HTTP/[0-9.]+ 200'; then
+    sudo rm -f "$list_file" "$keyring"
+    sudo rm -f /etc/apt/trusted.gpg.d/cursor.gpg /etc/apt/trusted.gpg.d/anysphere.gpg 2>/dev/null || true
+    echo "Cursor APT repository removed (InRelease unreachable)."
+    return 0
+  fi
+
+  if grep -q 'signed-by=.*cursor\.gpg' "$list_file" 2>/dev/null && [[ -f "$keyring" ]]; then
+    return 0
+  fi
+
+  sudo install -m 0755 -d /etc/apt/keyrings
+  if ! curl -fsSL https://downloads.cursor.com/keys/anysphere.asc | gpg --dearmor | sudo tee "$keyring" >/dev/null; then
+    sudo rm -f "$list_file" "$keyring"
+    echo "Cursor APT repository removed (GPG key unavailable)."
+    return 0
+  fi
+
+  echo "deb [arch=amd64,arm64 signed-by=$keyring] https://downloads.cursor.com/aptrepo stable main" | sudo tee "$list_file" >/dev/null
+}
+
+clean_discontinued_sources() {
+  sudo rm -f /etc/apt/sources.list.d/yarn.list /etc/apt/sources.list.d/nodesource.list
+  sudo rm -f /usr/share/keyrings/yarnkey.gpg
+  if compgen -G "/etc/apt/sources.list.d/*gimp*" >/dev/null \
+    || grep -rq 'ubuntuhandbook1/gimp' /etc/apt/sources.list.d/ 2>/dev/null; then
+    sudo add-apt-repository -y --remove ppa:ubuntuhandbook1/gimp 2>/dev/null || true
+  fi
+}
+
+apt_refresh() {
+  sanitize_cursor_repository
+  clean_discontinued_sources
+  sudo apt update -y
+  if [ -f /usr/bin/pkcon ]; then
+    sudo pkcon update -y
+  fi
+}
+
+maintain_system() {
+  sudo apt full-upgrade -y
+  sudo apt autoremove -y
+  sudo apt autoclean
+}
+
+# WineHQ: official .sources (avoids deprecated apt-key)
+configure_wine_repository() {
+  local codename="$1"
+  local url_sources
+  url_sources="https://dl.winehq.org/wine-builds/ubuntu/dists/${codename}/winehq-${codename}.sources"
+  if ! curl -fsI "$url_sources" | grep -qE 'HTTP/[0-9.]+ 200'; then
+    codename=noble
+    url_sources="https://dl.winehq.org/wine-builds/ubuntu/dists/noble/winehq-noble.sources"
+  fi
+  sudo mkdir -pm755 /etc/apt/keyrings
+  sudo wget -nv -O /etc/apt/keyrings/winehq-archive.key https://dl.winehq.org/wine-builds/winehq.key
+  sudo wget -NP /etc/apt/sources.list.d/ "$url_sources"
+}
+
+install_winehq_stack() {
+  apt_refresh
+  sudo apt-mark unhold wine-stable winehq-stable wine-stable-amd64 wine-stable-i386 2>/dev/null || true
+
+  local winehq_packages=(
+    wine-stable-amd64
+    wine-stable-i386
+    wine-stable
+    winehq-stable
+  )
+  for package_name in "${winehq_packages[@]}"; do
+    sudo apt install -y --install-recommends "$package_name" || true
+  done
+
+  if ! command -v wine >/dev/null 2>&1; then
+    echo "WineHQ install incomplete; trying distribution wine packages."
+    for package_name in wine wine64 wine32; do
+      sudo apt install -y "$package_name" || true
+    done
+  fi
+}
+
+install_downloaded_debs() {
+  local deb
+  shopt -s nullglob
+  for deb in "$DOWNLOADS_DIR"/*.deb; do
+    sudo apt install -y "$deb"
+  done
+  shopt -u nullglob
+  sudo apt --fix-broken install -y
+}
+
+configure_flatpak_remotes() {
+  for package_name in flatpak; do
+    sudo apt install "$package_name" -y
+  done
+  flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+  flatpak remote-add --if-not-exists flatpark https://dl.flatpark.org/flatpark.flatpakrepo
+}
+
+install_flatpak_catalog() {
+  local remote="$1"
+  shift
+  local app_id
+  for app_id in "$@"; do
+    flatpak install -y "$remote" "$app_id"
+  done
+}
+
+## Base preparation ##
 sudo dpkg --add-architecture i386
-
-sudo apt update -y
+apt_refresh
 
 if [ -f /etc/linuxmint/info ]; then
   sudo mintsources
+  apt_refresh
 fi
 
-sudo apt update -y
+maintain_system
 
-if [ -f /usr/bin/pkcon ]; then
-sudo pkcon update -y
-fi
+for package_name in "${PRE_REPO_PACKAGES[@]}"; do
+  sudo apt install "$package_name" -y
+done
 
-sudo apt upgrade -y
-sudo apt dist-upgrade -y && sudo apt full-upgrade && sudo apt autoremove -y && sudo apt autoclean
+## Third-party repositories (one update round after all) ##
+curl -1sLf 'https://dl.cloudsmith.io/public/balena/etcher/setup.deb.sh' | sudo -E bash
 
-sudo apt install curl -y
-sudo apt install software-properties-common -y
-
-## Repositório Nodejs ##
-# curl -fsSL https://deb.nodesource.com/setup_current.x | sudo -E bash -
-# curl -sL https://dl.yarnpkg.com/debian/pubkey.gpg | gpg --dearmor | sudo tee /usr/share/keyrings/yarnkey.gpg >/dev/null
-# echo "deb [signed-by=/usr/share/keyrings/yarnkey.gpg] https://dl.yarnpkg.com/debian stable main" | sudo tee /etc/apt/sources.list.d/yarn.list
-
-# Balena Etcher
-curl -1sLf \
-   'https://dl.cloudsmith.io/public/balena/etcher/setup.deb.sh' \
-   | sudo -E bash
-
-# Visual Studio Code
-wget -qO- https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor > packages.microsoft.gpg
-sudo install -o root -g root -m 644 packages.microsoft.gpg /etc/apt/trusted.gpg.d/
-sudo sh -c 'echo "deb [arch=amd64,arm64,armhf signed-by=/etc/apt/trusted.gpg.d/packages.microsoft.gpg] https://packages.microsoft.com/repos/code stable main" > /etc/apt/sources.list.d/vscode.list'
-rm -f packages.microsoft.gpg
-
-## Adicionando repositórios de terceiros e suporte a Snap (Driver Logitech, Lutris e Drivers Nvidia)##
-sudo add-apt-repository "$PPA_GIMP" -y
 sudo add-apt-repository "$PPA_INKS" -y
-sudo add-apt-repository "$PPA_LIBRE" -y
 sudo add-apt-repository "$PPA_PHP" -y
-sudo apt-add-repository "$PPA_GRAPHICS_DRIVERS" -y
-wget -nc "$URL_WINE_KEY"
-sudo apt-key add winehq.key
-sudo apt-add-repository "deb $URL_PPA_WINE noble main"
+sudo add-apt-repository "$PPA_GRAPHICS_DRIVERS" -y
 
-sudo apt update -y
+configure_wine_repository "$UBUNTU_CODENAME"
 
-if [ -f /usr/bin/pkcon ]; then
-  sudo pkcon update -y
-fi
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://keys.anydesk.com/repos/DEB-GPG-KEY -o /etc/apt/keyrings/keys.anydesk.com.asc
+sudo chmod a+r /etc/apt/keyrings/keys.anydesk.com.asc
+echo "deb [signed-by=/etc/apt/keyrings/keys.anydesk.com.asc] https://deb.anydesk.com all main" | sudo tee /etc/apt/sources.list.d/anydesk-stable.list >/dev/null
 
-sudo apt upgrade -y
-sudo apt dist-upgrade -y && sudo apt full-upgrade && sudo apt autoremove -y && sudo apt autoclean
+apt_refresh
 
-## Download e instalaçao de programas externos ##
-mkdir -p "$DIRETORIO_DOWNLOADS"
-wget -c "$URL_FDM" -P "$DIRETORIO_DOWNLOADS"
-wget -c "$URL_TERMIUS" -P "$DIRETORIO_DOWNLOADS"
-wget -c "$URL_WORKB" -P "$DIRETORIO_DOWNLOADS"
-wget -c "$URL_WORKB2" -P "$DIRETORIO_DOWNLOADS"
+## .deb packages outside repositories (one at a time: isolated failure, deps via apt) ##
+mkdir -p "$DOWNLOADS_DIR"
+wget -c "$URL_GOOGLE_CHROME" -P "$DOWNLOADS_DIR"
+wget -c "$URL_FDM" -P "$DOWNLOADS_DIR"
+wget -c "$URL_WORKB" -P "$DOWNLOADS_DIR"
+install_downloaded_debs
 
-## Experimental, não sei se vai funcionar
-sudo apt install $DIRETORIO_DOWNLOADS/*.deb -y
-## Instalando pacotes .deb baixados na sessão anterior ##
-sudo dpkg -i $DIRETORIO_DOWNLOADS/*.deb
-sudo apt install -f
-
-sudo apt update -y
-
-if [ -f /usr/bin/pkcon ]; then
-  sudo pkcon update -y
-fi
-
-sudo apt upgrade -y
-sudo apt dist-upgrade -y && sudo apt full-upgrade && sudo apt autoremove -y && sudo apt autoclean
-
-# Ativando a opção de ativar nunlock na inicialização
-sudo apt install numlockx -y
-# Configurações > Janela de início de sessão > Configurações > Ativar Nun Lock do teclado
-
-# As instalações estão separados para em caso de erro de algum pacote, os outros não deixem de ser instalados
-sudo apt install apt-transport-https -y
-sudo apt install build-essential -y
-sudo apt install --install-recommends winehq-stable wine-stable wine-stable-i386 wine-stable-amd64 -y
+# Installs are separate so one package failure does not block the rest
+for package_name in "${PACKAGES_TO_INSTALL[@]}"; do
+  sudo apt install "$package_name" -y
+done
 
 if [ -f /etc/linuxmint/info ]; then
-  sudo apt install mint-meta-codecs -y
+  sudo apt install -y --install-recommends mint-meta-codecs
 fi
-sudo apt install dos2unix -y
-sudo apt install language-pack-gnome-pt language-pack-kde-pt language-pack-pt-base -y
-sudo apt install winff -y
-sudo apt install guvcview -y
-sudo apt install flameshot -y
-sudo apt install steam-installer steam-devices steam:i386 -y
-sudo apt install ratbagd -y
-sudo apt install gimp gimp-gmic gmic gimp-plugin-registry -y
-sudo apt install p7zip-rar p7zip-full lzma lzma-dev rar unrar-free p7zip ark ncompress -y
-sudo apt install qt5-default -y
-sudo apt install vlc vlc-l10n -y
-sudo apt install gdebi-core -y
-sudo apt install gparted -y
-sudo apt install inkscape -y
-sudo apt install audacity -y
-sudo apt install libreoffice libreoffice-l10n-pt-br -y
-sudo apt install libreoffice-styl* -y
-sudo apt install firefox-locale-pt -y
-sudo apt install ttf-mscorefonts-installer -y
-sudo apt install ubuntu-restricted-extras -y
-# plugins de audio e vídeo
-sudo apt install libdvd-pkg ffmpeg libavcodec-extra libdvdcss2 -y
+
+install_winehq_stack
+
 sudo dpkg-reconfigure libdvd-pkg
-########
-sudo apt install gpart -y
-sudo apt install libvulkan1 libvulkan1:i386 libgnutls30:i386 libldap-2.4-2:i386 libgpg-error0:i386 libxml2:i386 libasound2-plugins:i386 libsdl2-2.0-0:i386 libfreetype6:i386 libdbus-1-3:i386 -y
-sudo apt install libsqlite3-0:i386 -y
-sudo apt install filezilla -y
-# plugin necessário para distros KDE
-sudo apt install network-manager-openvpn -y
-sudo apt install vim -y
-sudo apt install clang -y
-sudo apt install cmake -y
-sudo apt install ninja-build -y
-sudo apt install pkg-config -y
-sudo apt install libgtk-3-dev -y
-sudo apt install wget -y
-sudo apt install git git-flow -y
-sudo apt install zsh -y
-sudo apt install net-tools -y
-sudo apt install samba -y
-sudo apt install xrdp -y
 
-# sudo apt install nodejs -y
-sudo apt install gcc -y
-sudo apt install g++ -y
-sudo apt install make -y
-# sudo apt install yarn -y
-sudo apt install balena-etcher-electron -y
-sudo apt install code -y # or code-insiders
-# Necessário para o flutter
-sudo apt-get install clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+call_tool php8.sh
+call_tool docker.sh
 
-chamar_ferramenta php8.sh
-chamar_ferramenta docker.sh
-chamar_ferramenta postman.sh
-
-# instalação Spotify
-curl -sS https://download.spotify.com/debian/pubkey_5E3C45D7B312C643.gpg | sudo apt-key add - 
-echo "deb http://repository.spotify.com stable non-free" | sudo tee /etc/apt/sources.list.d/spotify.list
-sudo apt-get update && sudo apt-get install spotify-client -y
-
-## Configurando VSCode como editor padrão
-sudo update-alternatives --set editor /usr/bin/code
-# # Se o Visual Studio Code não aparecer como alternativa ao editor, você precisará registrá-lo:
-# sudo update-alternatives --install /usr/bin/editor editor $(which code) 10
-
-# Criando instância 32 bits do wine
-sudo rm -rf "$PASTA_USUARIO/.wine"
-WINEPREFIX="$PASTA_USUARIO/.wine" WINEARCH=win32 wine wineboot
-
-## Parar e remover serviço apache instalado com PHP 8 #
-chamar_ferramenta removeApacheNginx.sh
-
-sudo apt update -y
-
-if [ -f /usr/bin/pkcon ]; then
-  sudo pkcon update -y
+if command -v wine >/dev/null 2>&1; then
+  sudo rm -rf "$USER_HOME/.wine"
+  WINEPREFIX="$USER_HOME/.wine" WINEARCH=win32 wine wineboot
+else
+  echo "Wine not available; skipping wineboot."
 fi
 
-sudo apt upgrade -y
-sudo apt dist-upgrade -y && sudo apt full-upgrade && sudo apt autoremove -y && sudo apt autoclean
+call_tool removeApacheNginx.sh
 
-## Atalho Nodejs
-if [[ -x /usr/bin/nodejs && ! -e /usr/bin/node ]]; then
-  sudo ln -s /usr/bin/nodejs /usr/bin/node
-fi
+apt_refresh
+maintain_system
 
-## Instalacao Composer #
-php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
-php composer-setup.php
-php -r "unlink('composer-setup.php');"
-sudo mv composer.phar /usr/local/bin/composer
+tmp_composer="$(mktemp -d)"
+(
+  cd "$tmp_composer" || exit 1
+  php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
+  php composer-setup.php
+  php -r "unlink('composer-setup.php');"
+  sudo mv composer.phar /usr/local/bin/composer
+)
+rm -rf "$tmp_composer"
 composer self-update
 
-flatpak install flathub io.podman_desktop.PodmanDesktop -y
+configure_flatpak_remotes
+install_flatpak_catalog flathub "${FLATHUB_APPS[@]}"
+install_flatpak_catalog flatpark "${FLATPARK_APPS[@]}"
 
-chamar_ferramenta cursor.sh
-chamar_ferramenta zsh.sh
+call_tool apidog.sh
+call_tool claude-code.sh
+call_tool cursor.sh
+call_tool nvm.sh
+call_tool antares-feature-deb.sh
+call_tool zsh.sh
 
-# Caso queira instalar o snap descomente as linhas abaixo
-# sudo rm /etc/apt/preferences.d/nosnap.pref
-# sudo apt install snapd
+if [ -f /etc/linuxmint/info ]; then
+  sudo rm -f /etc/apt/preferences.d/nosnap.pref
+  for package_name in snapd; do
+    sudo apt install "$package_name" -y
+  done
+  sudo snap install flutter --classic
+fi
 
-## Apagando pasta de Downloads #
-sudo rm -rf "$DIRETORIO_DOWNLOADS"
+if command -v flutter >/dev/null 2>&1; then
+  flutter sdk-path
+  flutter config --no-analytics
+  flutter upgrade
+fi
 
-# ## Para instalar o XAMPP 5.5.38 descomente as linhas abaixo#
-# wget https://ufpr.dl.sourceforge.net/project/xampp/XAMPP%20Linux/5.5.38/xampp-linux-x64-5.5.38-3-installer.run
-# sudo chmod 755 xampp-linux-x64-5.5.38-3-installer.run
-# sudo ./xampp-linux-x64-5.5.38-3-installer.run --installer-language pt_BR
-# sudo rm xampp-linux*
-# sudo ln -s /opt/lampp/htdocs/ $PASTA_USUARIO/htdocs
-# sudo chmod 777 -R $PASTA_USUARIO/htdocs
-# sudo sed -i 's/display_errors=On/display_errors=Off/g' /opt/lampp/etc/php.ini
-# sudo sed -i 's/short_open_tag=Off/short_open_tag=On/g' /opt/lampp/etc/php.ini
-# rm -f $PASTA_USUARIO/.local/share/applications/XAMPP.desktop
-# rm -f $PASTA_USUARIO/Desktop/XAMPP.desktop
-# rm -f "$PASTA_USUARIO/Área de Trabalho/XAMPP.desktop"
-# sudo rm -f /usr/share/applications/XAMPP.desktop
+flatpak install -y flathub io.podman_desktop.PodmanDesktop
 
-# cat >"$PASTA_USUARIO/.local/share/applications/XAMPP.desktop" <<EOT
-# [Desktop Entry]
-# Encoding=UTF-8
-# Type=Application
-# Name=XAMPP Control Panel
-# Comment=Start and Stop XAMPP
-# Exec=sudo /opt/lampp/manager-linux-x64.run
-# Icon=/opt/lampp/htdocs/favicon.ico
-# Categories=Development
-# Type=Application
-# Terminal=true
-# EOT
+flatpak update -y
+if command -v snap >/dev/null 2>&1; then
+  sudo snap refresh
+fi
 
-# chown $USER:$USER -R "$PASTA_USUARIO/.local/share/applications/XAMPP.desktop"
-# chmod 755 -R "$PASTA_USUARIO/.local/share/applications/XAMPP.desktop"
-# ln -s "$PASTA_USUARIO/.local/share/applications/XAMPP.desktop" $PASTA_USUARIO/Desktop/XAMPP.desktop
-# ln -s "$PASTA_USUARIO/.local/share/applications/XAMPP.desktop" "$PASTA_USUARIO/Área de Trabalho/XAMPP.desktop"
-# sudo cp "$PASTA_USUARIO/.local/share/applications/XAMPP.desktop" /usr/share/applications/XAMPP.desktop
-# sudo chmod 755 -R /usr/share/applications/XAMPP.desktop
-# echo "XAMPP Instalado com sucesso!"
-# ## Crinado Link simbólico Mysql #
-# sudo ln -s /opt/lampp/bin/mysql /usr/bin/mysql
+sudo rm -rf "$DOWNLOADS_DIR"
 
-# #### clear
-echo "Adicione as informações abaixo ao seu github:"
-echo ""
-cat ~/.ssh/id_ed25519.pub
-
-echo " "
-echo "Atualizações concluídas"
-read -s -n 1 -p "Pressione Enter para sair..."
+echo "Updates completed"
+read -s -n 1 -p "Press Enter to exit..."
 exit

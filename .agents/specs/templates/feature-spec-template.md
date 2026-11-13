@@ -1,60 +1,60 @@
 ---
 type: Specification
-title: "Template de Spec de feature"
-description: "REGRA DE ROTEAMENTO: Use este arquivo como cópia ao criar uma Spec de feature. Não carregue este arquivo durante a implementação."
+title: "Feature Spec template"
+description: "ROUTING RULE: Use this file as a copy when creating a feature Spec. Do not load this file during implementation."
 tags: [template, spec]
 scope: "specs/features/**"
 ---
 
 # Spec: [module-id]
 
-Status: rascunho
+Status: draft
 
-## Objetivo
+## Objective
 
-Grave o resultado visível para o operador. Grave o critério de sucesso.
+Record the operator-visible outcome. Record the success criterion.
 
-## Escopo
+## Scope
 
-- Inclui: liste os Scripts.
-- Não inclui: liste o que permanece fora.
+- Includes: list the Scripts.
+- Excludes: list what stays out of scope.
 
-## Premissas
+## Assumptions
 
-- Liste cada premissa em um item.
-- Pare e pergunte quando a premissa mudar o contrato.
+- List each assumption as one item.
+- Stop and ask when an assumption changes the contract.
 
-## Comandos
+## Commands
 
-- Sintaxe: `bash -n <Script>`
-- Lint opcional: `shellcheck <Script>`
+- Syntax: `bash -n <Script>`
+- Optional lint: `shellcheck <Script>`
 
-## Contratos
+## Contracts
 
-- Entrada: argumento, `read` ou nenhum.
-- Saída: pacote, arquivo ou serviço.
-- URL nova: peça aprovação antes de gravar.
+- Input: argument, `read`, or none.
+- Output: package, file, or service.
+- New URL: ask for approval before recording.
 
-## Testes
+## Tests
 
-- Execute `bash -n` em cada Script da Spec.
-- Não execute o Instalador.
-- Grave o resultado esperado da sintaxe.
+- Run `bash -n` on each Script in the Spec.
+- Do not run the Installer.
+- Record the expected syntax outcome.
 
 ## Boundaries
 
-- Always: siga `rules/00-global-boundaries.md`.
-- Ask first: repositório APT, URL nova, remoção de pacote, contrato do README.
-- Never: implementar esta Spec no turno em que ela foi criada.
+- Always: follow `rules/00-global-boundaries.md`.
+- Ask first: APT repository, new URL, package removal, README contract.
+- Never: implement this Spec in the turn where it was created.
 
-## Critérios de aceite
+## Acceptance criteria
 
-- Liste condições observáveis.
-- Uma condição por item.
+- List observable conditions.
+- One condition per item.
 
-## Pontos abertos
+## Open points
 
-- Liste cada ponto sem resposta.
-- Apague o item só depois da resposta humana.
+- List each unanswered point.
+- Remove the item only after a human answer.
 
-STOP GATE: salve este arquivo. Resuma os pontos abertos. Peça aprovação. Encerre o turno.
+STOP GATE: save this file. Summarize open points. Ask for approval. End the turn.

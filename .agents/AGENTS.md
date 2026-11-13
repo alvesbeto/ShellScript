@@ -1,44 +1,44 @@
 ---
 type: Document
-title: "Entrada de agentes"
-description: "REGRA DE ROTEAMENTO: Leia este arquivo no início de cada tarefa neste repositório. Não carregue as specs inteiras a partir daqui."
-tags: [entrada, boundaries]
+title: "Agent entry"
+description: "ROUTING RULE: Read this file at the start of every task in this repository. Do not load full specs from here."
+tags: [entry, boundaries]
 ---
 
 # AGENTS
 
-Leia [index.md](index.md) antes de buscar no repositório.
+Read [index.md](index.md) before searching the repository.
 
-Carregue só o arquivo que a tarefa exige.
+Load only the file the task requires.
 
-`.cursor` e `.claude` são links para `.agents`. Não substitua esses links por diretórios.
+`.cursor` and `.claude` are symlinks to `.agents`. Do not replace those symlinks with directories.
 
 ## ALWAYS DO
 
-- Consulte `.agents/index.md` antes de buscar no repositório.
-- Siga a arquitetura em `rules/01-architecture-patterns.md`.
-- Execute `bash -n` em cada Script alterado antes de concluir.
-- Atualize `specs/PRODUCT.md` e `specs/TECH.md` na mesma entrega quando o design mudar.
+- Consult `.agents/index.md` before searching the repository.
+- Follow the architecture in `rules/01-architecture-patterns.md`.
+- Run `bash -n` on each changed Script before finishing.
+- Update `specs/PRODUCT.md` and `specs/TECH.md` in the same delivery when the design changes.
 
 ## ASK FIRST
 
-- Altere remoção de pacotes, purge ou estado permanente do sistema.
-- Adicione dependência externa, repositório APT ou URL de download.
-- Altere o contrato de invocação no README.
-- Execute um Script neste computador.
+- Change package removal, purge, or permanent system state.
+- Add an external dependency, APT repository, or download URL.
+- Change the invocation contract in the README.
+- Run a Script on this machine.
 
 ## NEVER DO
 
-- Escreva feature que altera mais de um Script sem Spec aprovada.
-- Remova a Guarda de root para contornar uma falha.
-- Exponha token, senha ou chave.
-- Edite árvore de terceiros em `/opt` ou cache de pacotes.
-- Passe da Spec para a implementação no mesmo turno.
-- Substitua os links `.cursor` e `.claude` por diretórios.
+- Write a feature that changes more than one Script without an approved Spec.
+- Remove the root guard to work around a failure.
+- Expose a token, password, or key.
+- Edit third-party trees under `/opt` or package cache.
+- Go from Spec to implementation in the same turn.
+- Replace the `.cursor` and `.claude` symlinks with directories.
 
-## Comandos
+## Commands
 
-- Sintaxe: `bash -n <Script>`
-- Lint opcional: `shellcheck <Script>`
+- Syntax: `bash -n <Script>`
+- Optional lint: `shellcheck <Script>`
 
-O detalhe operacional está em [rules/00-global-boundaries.md](rules/00-global-boundaries.md).
+Operational detail is in [rules/00-global-boundaries.md](rules/00-global-boundaries.md).

@@ -1,29 +1,29 @@
 ---
 type: Decision
-title: "Apache no desktop e no servidor"
-description: "REGRA DE ROTEAMENTO: Use este arquivo antes de alterar Apache, Nginx ou a remoção deles. Não carregue este arquivo para instalar uma Ferramenta sem relação."
+title: "Apache on desktop and server"
+description: "ROUTING RULE: Use this file before changing Apache, Nginx, or their removal. Do not load this file to install an unrelated Tool."
 tags: [adr, apache, nginx, php]
 ---
 
-# ADR 0005: Apache no desktop e no servidor
+# ADR 0005: Apache on desktop and server
 
-Status: aceito
+Status: accepted
 
-Data: 2026-10-21
+Date: 2026-10-21
 
-## Contexto
+## Context
 
-`php8.sh` para e remove o Apache depois de instalar PHP. `removeApacheNginx.sh` para Apache e Nginx e remove os pacotes Nginx e Apache. `UbuntuServerInstall.sh` instala Apache, habilita módulos e abre o perfil UFW `Apache Full`. A regra antiga em `.cursor/rules/remove-apache-nginx.mdc` citava `removeApache.sh`. O arquivo local é `removeApacheNginx.sh`.
+`php8.sh` stops and removes Apache after installing PHP. `removeApacheNginx.sh` stops Apache and Nginx and removes Nginx and Apache packages. `UbuntuServerInstall.sh` installs Apache, enables modules, and opens UFW profile `Apache Full`. The old rule in `.cursor/rules/remove-apache-nginx.mdc` cited `removeApache.sh`. The local file is `removeApacheNginx.sh`.
 
-## Decisão
+## Decision
 
-- No desktop, a instalação de PHP remove o Apache.
-- `removeApacheNginx.sh` remove Apache e Nginx.
-- No servidor, `UbuntuServerInstall.sh` instala e mantém o Apache.
-- Não aplique a remoção do desktop no Perfil de distro de servidor.
-- Não renomeie `removeApacheNginx.sh` sem Spec aprovada.
+- On desktop, PHP installation removes Apache.
+- `removeApacheNginx.sh` removes Apache and Nginx.
+- On the server, `UbuntuServerInstall.sh` installs and keeps Apache.
+- Do not apply desktop removal to the server distro profile.
+- Do not rename `removeApacheNginx.sh` without an approved Spec.
 
-## Consequências
+## Consequences
 
-- `UbuntuBasedInstall.sh` chama `removeApacheNginx.sh`.
-- O agente mantém esse nome de arquivo.
+- `UbuntuBasedInstall.sh` calls `removeApacheNginx.sh`.
+- The agent keeps that filename.

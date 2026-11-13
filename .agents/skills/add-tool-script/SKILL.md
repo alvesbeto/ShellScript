@@ -1,43 +1,43 @@
 ---
 type: Skill
 name: add-tool-script
-title: "Criar Ferramenta"
-description: "REGRA DE ROTEAMENTO: Use esta skill para criar uma Ferramenta nova na raiz. Não carregue para editar um Perfil de distro."
-tags: [script, ferramenta, scaffolding]
+title: "Create Tool"
+description: "ROUTING RULE: Use this skill to create a new Tool at the repository root. Do not load to edit a distro profile."
+tags: [script, tool, scaffolding]
 ---
 
-# Criar Ferramenta
+# Create Tool
 
-## Pré-condição
+## Precondition
 
-- Leia `rules/02-tech-stack-conventions.md`.
-- Confirme o nome do programa e a URL de origem com o humano quando a URL for nova.
+- Read `rules/02-tech-stack-conventions.md`.
+- Confirm program name and source URL with a human when the URL is new.
 
-## Passos
+## Steps
 
-1. Crie `<Nome>.sh` na raiz.
-2. Grave o shebang `#!/usr/bin/env bash`.
-3. Copie a Guarda de root de `php8.sh`.
-4. Declare URL e entrada no bloco VARIÁVEIS.
-5. Peça segredo com `read`. Não grave o segredo no Script.
-6. Instale com APT, pacote `.deb` ou arquivo oficial. Escolha um canal só.
-7. Encerre com `read -s -n 1` e `exit`.
-8. Adicione no README o bloco curl e o bloco wget da CDN.
-9. Use a URL `https://cdn.jsdelivr.net/gh/alvesbeto/ShellScript@master/<Nome>.sh`.
-10. Atualize `CAPABILITY_MAP.md`, `PRODUCT.md` e `TECH.md`.
-11. Execute `bash -n <Nome>.sh`.
+1. Create `<Name>.sh` at the repository root.
+2. Set shebang `#!/usr/bin/env bash`.
+3. Copy the root guard from `php8.sh`.
+4. Declare URLs and input in the VARIABLES block.
+5. Prompt for secrets with `read`. Do not store secrets in the Script.
+6. Install via APT, `.deb` package, or official file. Pick one channel only.
+7. End with `read -s -n 1` and `exit`.
+8. Add curl and wget CDN blocks to the README.
+9. Use URL `https://cdn.jsdelivr.net/gh/alvesbeto/ShellScript@master/<Name>.sh`.
+10. Update `CAPABILITY_MAP.md`, `PRODUCT.md`, and `TECH.md`.
+11. Run `bash -n <Name>.sh`.
 
-## Contrato do README
+## README contract
 
 ```bash
-bash -c "$(curl -fsSL https://cdn.jsdelivr.net/gh/alvesbeto/ShellScript@master/<Nome>.sh)"
+bash -c "$(curl -fsSL https://cdn.jsdelivr.net/gh/alvesbeto/ShellScript@master/<Name>.sh)"
 ```
 
 ```bash
-bash -c "$(wget https://cdn.jsdelivr.net/gh/alvesbeto/ShellScript@master/<Nome>.sh -O -)"
+bash -c "$(wget https://cdn.jsdelivr.net/gh/alvesbeto/ShellScript@master/<Name>.sh -O -)"
 ```
 
-## Pare
+## Stop
 
-- Pare e peça aprovação antes de adicionar repositório APT novo.
-- Pare e peça aprovação antes de trocar `@master`.
+- Stop and ask for approval before adding a new APT repository.
+- Stop and ask for approval before changing `@master`.

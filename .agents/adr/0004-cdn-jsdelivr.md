@@ -1,31 +1,31 @@
 ---
 type: Decision
-title: "CDN jsDelivr"
-description: "REGRA DE ROTEAMENTO: Use este arquivo antes de alterar URL de invocação. Não carregue para editar só comandos APT."
-tags: [adr, cdn, distribuicao]
+title: "jsDelivr CDN"
+description: "ROUTING RULE: Use this file before changing invocation URLs. Do not load to edit APT commands only."
+tags: [adr, cdn, distribution]
 ---
 
-# ADR 0004: CDN jsDelivr
+# ADR 0004: jsDelivr CDN
 
-Status: aceito
+Status: accepted
 
-Data da decisão original: 2024-12-27
+Original decision date: 2024-12-27
 
-Data do registro: 2026-10-21
+Recorded: 2026-10-21
 
-## Contexto
+## Context
 
-O conteúdo raw do GitHub respondeu 429. Os Scripts deixaram de rodar por `curl` e `wget` direto nesse host. A regra antiga está migrada de `.cursor/rules/github-rate-limit-solution.mdc`.
+GitHub raw content returned 429. Scripts stopped working via direct `curl` and `wget` to that host. The old rule was migrated from `.cursor/rules/github-rate-limit-solution.mdc`.
 
-## Decisão
+## Decision
 
-- Publique a invocação principal pela CDN jsDelivr.
-- Use o formato `https://cdn.jsdelivr.net/gh/alvesbeto/ShellScript@master/<Script>`.
-- Mantenha `curl -fsSL` e `wget -O -` no README.
-- Execute essa URL com `bash -c`. `/bin/sh` é dash e rejeita `[[`.
-- Não troque `@master` sem aprovação. O branch Git local é `main`.
+- Publish primary invocation through the jsDelivr CDN.
+- Use format `https://cdn.jsdelivr.net/gh/alvesbeto/ShellScript@master/<Script>`.
+- Keep `curl -fsSL` and `wget -O -` in the README.
+- Run that URL with `bash -c`. `/bin/sh` is dash and rejects `[[`.
+- Do not change `@master` without approval. The local Git branch is `main`.
 
-## Consequências
+## Consequences
 
-- O operador executa o Script sem clonar o repositório.
-- `UbuntuBasedInstall.sh` chama `alvesbeto/ShellScript@master` pela função `chamar_ferramenta`.
+- The operator runs the Script without cloning the repository.
+- `UbuntuBasedInstall.sh` calls `alvesbeto/ShellScript@master` through the `call_tool` function.

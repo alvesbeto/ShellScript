@@ -1,31 +1,31 @@
 ---
 type: Rule
-title: "Validação de Scripts"
-description: "REGRA DE ROTEAMENTO: Use este arquivo antes de concluir uma edição em Script. Não carregue este arquivo para escrever uma Spec."
-tags: [teste, bash, validacao]
+title: "Script validation"
+description: "ROUTING RULE: Use this file before finishing an edit on a Script. Do not load this file to write a Spec."
+tags: [test, bash, validation]
 scope: "*.sh"
 ---
 
-# Validação de Scripts
+# Script validation
 
-O repositório não tem suíte de testes. O repositório não tem CI.
+The repository has no test suite. The repository has no CI.
 
-## Verificação obrigatória
+## Mandatory check
 
-- Execute `bash -n <Script>` em cada Script alterado.
-- Corrija a falha de sintaxe antes de concluir.
-- Não ignore falha de `bash -n`.
+- Run `bash -n <Script>` on each changed Script.
+- Fix syntax failures before finishing.
+- Do not ignore a `bash -n` failure.
 
-## Verificação opcional
+## Optional check
 
-- Execute `shellcheck <Script>` quando o comando existir no sistema.
-- Registre o aviso de `shellcheck` na entrega. Não bloqueie a entrega por aviso antigo.
+- Run `shellcheck <Script>` when the command exists on the system.
+- Record `shellcheck` warnings in the delivery. Do not block delivery for an old warning.
 
-## Proibido
+## Forbidden
 
-- Não execute um Instalador para validar a edição.
-- Não use `sudo` na verificação.
-- Não rode `curl | sh` contra este computador.
-- Não apague a Guarda de root para obter execução verde.
+- Do not run an Installer to validate an edit.
+- Do not use `sudo` for verification.
+- Do not run `curl | sh` against this machine.
+- Do not remove the root guard to get a green run.
 
-A auditoria de 2026-10-21 executou `bash -n` nos 17 Scripts. Todos passaram na sintaxe.
+The 2026-10-21 audit ran `bash -n` on all 17 Scripts. All passed syntax checks.

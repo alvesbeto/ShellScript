@@ -1,33 +1,36 @@
 ---
 type: Specification
-title: "Mapa de capacidades"
-description: "REGRA DE ROTEAMENTO: Use este arquivo antes de cruzar mais de um Script. Não carregue este arquivo para um ajuste interno de uma única Ferramenta."
-tags: [mapa, modulos]
+title: "Capability map"
+description: "ROUTING RULE: Use this file before crossing more than one Script. Do not load this file for internal tweaks to a single Tool."
+tags: [map, modules]
 scope: "*.sh"
 ---
 
-# Mapa de capacidades
+# Capability map
 
-Cada módulo é um Script na raiz. Não há ciclo de build. A verificação é `bash -n`.
+Each module is a Script at the repository root. There is no build cycle. Verification is `bash -n`.
 
-| Id do módulo | Script | Responsabilidade | Depende de |
+| Module id | Script | Responsibility | Depends on |
 |---|---|---|---|
-| ubuntu-desktop | UbuntuBasedInstall.sh | Provisiona desktop Ubuntu. | php-composer, docker, postman, cursor-editor, zsh-shell, web-server-removal (chamada remota) |
-| debian-desktop | DebianBasedInstall.sh | Provisiona desktop Debian e grava Git. | — |
-| mint-desktop | MintInstall.sh | Provisiona desktop Linux Mint. | — |
-| ubuntu-server | UbuntuServerInstall.sh | Provisiona servidor Ubuntu com Apache e MariaDB. | — |
-| php-composer | php8.sh, composer.sh | Instala PHP e Composer. | — |
-| docker | docker.sh, rmContainer.sh | Instala Docker e remove um container. | — |
-| cursor-editor | cursor.sh | Instala o Cursor. | — |
-| windsurf-editor | windsurf.sh | Instala o Windsurf. | — |
-| zsh-shell | zsh.sh | Instala Zsh, Oh My Zsh e Powerlevel10k. | — |
-| ngrok | ngrok.sh | Instala o ngrok e grava o token. | — |
-| anydesk | anydesk.sh | Instala o AnyDesk pelo repositório APT. | — |
-| postman | postman.sh | Instala o Postman em `/opt/Postman`. | — |
-| wine | wine.sh | Instala Lutris e WineHQ. | — |
-| xampp | XamppInstall.sh | Instala XAMPP 5.5.38. | — |
-| web-server-removal | removeApacheNginx.sh | Remove Apache e Nginx. | — |
+| ubuntu-desktop | UbuntuBasedInstall.sh | Provisions Ubuntu desktop and derivatives (includes Linux Mint: `mintsources`, `mint-meta-codecs`, Snap/Flutter). | php-composer, docker, nvm-node, antares-feature-deb, apidog, claude-code, cursor-editor, zsh-shell, web-server-removal (remote call); Flatpak/FlatPark catalog |
+| debian-desktop | DebianBasedInstall.sh | Provisions Debian desktop and configures Git. | — |
+| ubuntu-server | UbuntuServerInstall.sh | Provisions Ubuntu server with Apache and MariaDB. | — |
+| php-composer | php8.sh, composer.sh | Installs PHP and Composer. | — |
+| docker | docker.sh, rmContainer.sh | Installs Docker and removes one container. | — |
+| cursor-editor | cursor.sh | Installs Cursor. | — |
+| windsurf-editor | windsurf.sh | Installs Windsurf. | — |
+| zsh-shell | zsh.sh | Installs Zsh, Oh My Zsh, and Powerlevel10k. | — |
+| ngrok | ngrok.sh | Installs ngrok and stores the token. | — |
+| anydesk | anydesk.sh | Installs AnyDesk from the APT repository. | — |
+| postman | postman.sh | Installs Postman under `/opt/Postman` (tarball; profiles use Flatpak `com.getpostman.Postman`). | — |
+| apidog | apidog.sh | Installs Apidog via official `.deb` zip (latest). | — |
+| claude-code | claude-code.sh | Installs Claude Code via APT repository `stable`. | — |
+| nvm-node | nvm.sh | Installs nvm (nvm-sh) and Node.js LTS via `nvm install --lts`; Yarn via Corepack. | — |
+| antares-feature-deb | antares-feature-deb.sh | Downloads pre-built Antares `.deb` from Google Drive and installs with `apt`. | — |
+| wine | wine.sh | Installs Lutris and WineHQ. | — |
+| xampp | XamppInstall.sh | Installs XAMPP 5.6.40 (standalone installer; not called by the desktop profile). | — |
+| web-server-removal | removeApacheNginx.sh | Removes Apache and Nginx. | — |
 
-Ordem de leitura: Ferramenta independente, depois o Perfil de distro que a chama.
+Reading order: independent Tool first, then the distro profile that calls it.
 
-`ubuntu-desktop` chama `php8.sh`, `docker.sh`, `postman.sh`, `removeApacheNginx.sh`, `cursor.sh` e `zsh.sh` por `chamar_ferramenta`. O arquivo local tem prioridade. A CDN de reserva é `alvesbeto/ShellScript@master`.
+`ubuntu-desktop` calls `php8.sh`, `docker.sh`, `removeApacheNginx.sh`, `apidog.sh`, `claude-code.sh`, `cursor.sh`, `nvm.sh`, `antares-feature-deb.sh`, and `zsh.sh` via `call_tool`. The local file takes priority. Fallback CDN is `alvesbeto/ShellScript@master`.

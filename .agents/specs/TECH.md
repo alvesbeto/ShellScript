@@ -1,71 +1,76 @@
 ---
 type: Specification
-title: "Arquitetura técnica"
-description: "REGRA DE ROTEAMENTO: Use este arquivo antes de mudar contrato, URL ou integração. Não carregue para ajuste de texto do README."
-tags: [tecnico, bash, contratos]
+title: "Technical architecture"
+description: "ROUTING RULE: Use this file before changing contract, URL, or integration. Do not load for README text tweaks only."
+tags: [technical, bash, contracts]
 scope: "*.sh"
 ---
 
-# Arquitetura técnica
+# Technical architecture
 
 ## Stack
 
-- Linguagem: Bash.
-- Shebang padrão: `#!/usr/bin/env bash`.
-- Exceção: `rmContainer.sh` usa `#!/bin/bash`.
-- Sistema alvo: Linux da família Debian, via APT.
-- Não há manifesto de dependência, framework, ORM, banco de aplicação nem CI.
-- Editor: `.vscode/settings.json` fixa encoding UTF-8.
+- Language: Bash.
+- Default shebang: `#!/usr/bin/env bash`.
+- Exception: `rmContainer.sh` uses `#!/bin/bash`.
+- Target system: Debian-family Linux via APT.
+- No dependency manifest, framework, ORM, application database, or CI.
+- Editor: `.vscode/settings.json` fixes UTF-8 encoding.
 
-## Distribuição
+## Distribution
 
-- Remote Git: `git@alvesbeto.github.com:alvesbeto/ShellScript.git`.
-- Branch local: `main`.
-- URL pública do README: `https://cdn.jsdelivr.net/gh/alvesbeto/ShellScript@master/<Script>`.
-- Comando curl: `bash -c "$(curl -fsSL <URL>)"`.
-- Comando wget: `bash -c "$(wget <URL> -O -)"`.
-- `/bin/sh` é dash. dash rejeita `[[`.
+- Remote Git: use the repository `origin` configured locally (do not document operator-specific remotes in specs).
+- Local branch: `main`.
+- Public README URL: `https://cdn.jsdelivr.net/gh/alvesbeto/ShellScript@master/<Script>`.
+- curl command: `bash -c "$(curl -fsSL <URL>)"`.
+- wget command: `bash -c "$(wget <URL> -O -)"`.
+- `/bin/sh` is dash. dash rejects `[[`.
 
-## Contrato de uma Ferramenta
+## Tool contract
 
-- Recusa root quando tem Guarda de root.
-- Declara URL no bloco VARIÁVEIS.
-- Usa `sudo` no comando APT.
-- Encerra com pausa de tecla e `exit`, salvo exceção registrada no produto.
+- Rejects root when it has a root guard.
+- Declares URLs in the VARIABLES block.
+- Uses `sudo` on APT commands.
+- Ends with keypress pause and `exit`, unless a product exception applies.
 
-## Integrações ativas
+## Active integrations
 
-- APT, `dpkg`, PPA `add-apt-repository`, chave GPG e `sources.list.d`.
-- Docker APT oficial. O codinome vem do `read` de `docker.sh`.
-- API do Cursor: `https://cursor.com/api/download?platform=linux-x64&releaseTrack=stable`.
+- APT, `dpkg`, PPA `add-apt-repository`, GPG key, and `sources.list.d`.
+- Official Docker APT. Codename comes from `docker.sh`'s `read` (fallback `lsb_release -cs`).
+- Ngrok APT: suite `bookworm`, key in `/etc/apt/keyrings/ngrok.gpg`.
+- Cursor API: `https://cursor.com/api/download?platform=linux-x64&releaseTrack=stable`.
 - Composer: `https://getcomposer.org/installer`.
-- Oh My Zsh e tema Powerlevel10k em `zsh.sh`.
-- Flatpak em `cursor.sh` (GearLever) e em `MintInstall.sh`.
-- Snap em `MintInstall.sh`.
+- Postman tarball: `https://dl.pstmn.io/download/latest/linux64` (fallback `linux_64`); install under `/opt/Postman`, no Snap.
+- Oh My Zsh and Powerlevel10k in `zsh.sh`.
+- Flatpak: desktop profiles use Flathub + FlatPark (`flatpark.flatpakrepo`) with one `flatpak install` per app.
+- `cursor.sh`, `apidog.sh`, `claude-code.sh`, and `docker.sh`/`php8.sh` when no suitable Flatpak build exists.
+- Snap/Flutter: only on Linux Mint (`/etc/linuxmint/info`), after removing `nosnap.pref`.
+- Node.js: `nvm.sh` installs [nvm-sh/nvm](https://github.com/nvm-sh/nvm) (`v0.40.3`), `nvm install --lts`, `default` alias, and Corepack/Yarn. No NodeSource or `yarn.list`.
+- AnyDesk: repository `https://deb.anydesk.com`, key in `/etc/apt/keyrings/keys.anydesk.com.asc` (guide `deb.anydesk.com/howto.html`). Used in `anydesk.sh`, `UbuntuBasedInstall.sh`, and `DebianBasedInstall.sh`.
 
-## Versões de PHP gravadas nos Scripts
+## PHP versions recorded in Scripts
 
-- `php8.sh` instala PHP 8.5 e remove o Apache.
-- `MintInstall.sh` lista PHP 8.5.
-- `UbuntuServerInstall.sh` remove PHP 8.0 e PHP 8.1.
-- `UbuntuServerInstall.sh` instala PHP 8.5 com `libapache2-mod-php8.5`.
+- `php8.sh` installs PHP 8.5 and removes Apache.
+- `UbuntuServerInstall.sh` removes PHP 8.0 and PHP 8.1.
+- `UbuntuServerInstall.sh` installs PHP 8.5 with `libapache2-mod-php8.5`.
 
-## Codinomes Wine gravados nos Scripts
+## Wine codenames recorded in Scripts
 
-- `UbuntuBasedInstall.sh`: `noble`.
-- `MintInstall.sh` e `wine.sh`: `focal`.
+- `UbuntuBasedInstall.sh`: `UBUNTU_CODENAME` from `/etc/os-release` (Mint), else `lsb_release -cs`; WineHQ via `install_winehq_stack` (stable packages before meta, distro fallback).
+- `wine.sh`: fallback `focal`.
 
-## Estado que o agente preserva
+## State the agent preserves
 
-- `chamar_ferramenta` prefere o arquivo local e usa a CDN `alvesbeto/ShellScript@master` como reserva.
-- `wine.sh` grava o prefixo em `$HOME/.wine`.
-- `cursor.sh` instala o `.deb` sem chave GPG placeholder.
-- `UbuntuServerInstall.sh` grava o VirtualHost na porta 80 com `sudo tee`. O Script encerra sem `reboot`.
-- Não há `set -euo pipefail` nos Scripts.
-- O codinome Wine continua `noble` no desktop Ubuntu e `focal` no Mint e em `wine.sh`.
+- `call_tool` prefers the local file and uses CDN `alvesbeto/ShellScript@master` as fallback.
+- `wine.sh` stores the prefix in `$HOME/.wine`.
+- `cursor.sh` resolves `debUrl` from the stable API, saves `.deb` to a temp file, and runs `apt install` (in-place upgrade, no purge). `sanitizar_repositorio_cursor`: fixes `cursor.list` with `anysphere.asc` in `/etc/apt/keyrings/cursor.gpg`; if InRelease or key fails, removes the source (avoids `NO_PUBKEY`). `UbuntuBasedInstall.sh` calls the same logic before each `apt update`.
+- `UbuntuServerInstall.sh` writes the VirtualHost on port 80 with `sudo tee`. The Script exits without `reboot`.
+- Scripts do not use `set -euo pipefail`.
+- `wine.sh` keeps fallback `focal` for Lutris installs.
+- `UbuntuBasedInstall.sh` pins MySQL Workbench to 8.0.47 and picks the `.deb` suffix from the codename.
 
-## Validação
+## Validation
 
-- Comando: `bash -n <Script>`.
-- Lint opcional: `shellcheck <Script>`.
-- Não execute o Instalador como teste.
+- Command: `bash -n <Script>`.
+- Optional lint: `shellcheck <Script>`.
+- Do not run the Installer as a test.

@@ -1,65 +1,65 @@
 ---
 type: Skill
 name: sdd-workflow
-title: "Workflow SDD"
-description: "REGRA DE ROTEAMENTO: Use esta skill quando a demanda exige Spec. Não carregue para ajuste de sintaxe em um Script."
+title: "SDD workflow"
+description: "ROUTING RULE: Use this skill when the request requires a Spec. Do not load for syntax-only Script tweaks."
 tags: [sdd, spec, gate]
 ---
 
-# Workflow SDD
+# SDD workflow
 
-Opere em fases. Não avance de fase sem o gate da fase atual.
+Operate in phases. Do not advance without the current phase gate.
 
-Grave artefatos em `.agents/specs/`.
+Store artifacts in `.agents/specs/`.
 
 ## Phase 0 — Capability Map
 
-Execute esta fase só quando a demanda junta capacidades independentes.
+Run this phase only when the request combines independent capabilities.
 
-- Atualize `.agents/specs/CAPABILITY_MAP.md`.
-- Defina o id do módulo, a responsabilidade e a dependência.
-- Peça aprovação humana do mapa.
-- Encerre o turno. Não escreva a Spec neste turno.
+- Update `.agents/specs/CAPABILITY_MAP.md`.
+- Define module id, responsibility, and dependency.
+- Ask for human approval of the map.
+- End the turn. Do not write the Spec in this turn.
 
-Pule esta fase quando a demanda cobre um único módulo.
+Skip this phase when the request covers a single module.
 
 ## Phase 1 — Specify
 
-- Copie `.agents/specs/templates/feature-spec-template.md`.
-- Grave a Spec em `.agents/specs/features/<module-id>.md`.
-- Preencha Objetivo, Escopo, Contratos, Testes e Boundaries.
-- Liste premissas e pontos abertos no fim da Spec.
+- Copy `.agents/specs/templates/feature-spec-template.md`.
+- Save the Spec to `.agents/specs/features/<module-id>.md`.
+- Fill Objective, Scope, Contracts, Tests, and Boundaries.
+- List assumptions and open points at the end of the Spec.
 
 STOP GATE:
 
-- Salve a Spec.
-- Resuma os pontos abertos.
-- Peça aprovação humana.
-- Encerre o turno.
-- Não planeje a implementação neste turno.
-- Não escreva código neste turno.
+- Save the Spec.
+- Summarize open points.
+- Ask for human approval.
+- End the turn.
+- Do not plan implementation in this turn.
+- Do not write code in this turn.
 
 ## Phase 2 — Plan
 
-Execute esta fase só depois da aprovação da Spec.
+Run this phase only after Spec approval.
 
-- Ordene o trabalho pela dependência do mapa.
-- Grave o plano em `.agents/specs/features/<module-id>-plan.md`.
-- Registre risco e o ponto de verificação de cada etapa.
+- Order work by map dependency.
+- Save the plan to `.agents/specs/features/<module-id>-plan.md`.
+- Record risk and the verification point for each step.
 
 ## Phase 3 — Tasks
 
-- Quebre o plano em tarefas atômicas.
-- Limite cada tarefa a cerca de 5 arquivos.
-- Grave em cada tarefa o comando de verificação.
-- Ofereça `PROJECT_LOG.md` e `DECISIONS.md` quando a feature cruzar vários Scripts.
-- Use `.agents/specs/templates/project-log-template.md` para o log.
+- Break the plan into atomic tasks.
+- Limit each task to about 5 files.
+- Record the verification command in each task.
+- Offer `PROJECT_LOG.md` and `DECISIONS.md` when the feature crosses several Scripts.
+- Use `.agents/specs/templates/project-log-template.md` for the log.
 
 ## Phase 4 — Implement and Sync
 
-Execute esta fase só depois da aprovação do plano e das tarefas.
+Run this phase only after plan and task approval.
 
-- Implemente na ordem das tarefas.
-- Execute `bash -n` em cada Script alterado.
-- Atualize `PRODUCT.md` e `TECH.md` na mesma entrega.
-- Atualize a Spec quando o contrato mudar.
+- Implement in task order.
+- Run `bash -n` on each changed Script.
+- Update `PRODUCT.md` and `TECH.md` in the same delivery.
+- Update the Spec when the contract changes.
