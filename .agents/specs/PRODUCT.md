@@ -20,7 +20,7 @@ The operator provisions Debian-family Linux. The operator runs a Script at the r
 
 ## Operator inputs
 
-- `docker.sh` asks for the Ubuntu codename: `focal`, `jammy`, or `noble`.
+- `docker.sh` detects the Ubuntu codename from `/etc/os-release` (`UBUNTU_CODENAME` on derivatives, `VERSION_CODENAME` on Ubuntu). Optional override: environment variable `DISTRO`.
 - `ngrok.sh` asks for the token. The Script does not store a default active token.
 - `DebianBasedInstall.sh` does not collect or store Git identity (install-only).
 - `cursor.sh` downloads the stable `.deb` from the Cursor API and updates with `apt install` (without removing the previous install).
@@ -39,7 +39,7 @@ The operator provisions Debian-family Linux. The operator runs a Script at the r
 - `claude-code.sh`: installs `claude-code` from Anthropic's stable APT repository.
 - `UbuntuBasedInstall.sh`: Flatpak catalog (Postman, VS Code, Termius, FileZilla, Steam, Spotify, Discord, ATLauncher, LM Studio, OBS, Telegram, OpenCode, Bruno) and FlatPark (Antigravity + Antigravity IDE); LibreOffice outside the catalog; covers Linux Mint in the same script.
 - `zsh.sh`: sets Zsh as the shell and copies `p10k configure` to the clipboard.
-- `wine.sh`: creates a 32-bit Wine prefix in `$HOME/.wine`.
+- `wine.sh`: detects the Ubuntu codename like `docker.sh`; WineHQ `.sources` falls back to `noble` when the URL is missing. Creates a 32-bit Wine prefix in `$HOME/.wine`. Optional override: `WINE_CODENAME`.
 
 ## Acceptance criteria for the current catalog
 

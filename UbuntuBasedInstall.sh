@@ -16,7 +16,13 @@ if [[ -r /etc/os-release ]]; then
   # shellcheck source=/dev/null
   . /etc/os-release
 fi
-UBUNTU_CODENAME="${UBUNTU_CODENAME:-$(lsb_release -cs 2>/dev/null || echo noble)}"
+if [[ -n "${UBUNTU_CODENAME:-}" ]]; then
+  :
+elif [[ "${ID:-}" == ubuntu ]]; then
+  UBUNTU_CODENAME="${VERSION_CODENAME:-$(lsb_release -cs 2>/dev/null || echo noble)}"
+else
+  UBUNTU_CODENAME="$(lsb_release -cs 2>/dev/null || echo noble)"
+fi
 
 PPA_INKS="ppa:inkscape.dev/stable"
 PPA_PHP="ppa:ondrej/php"

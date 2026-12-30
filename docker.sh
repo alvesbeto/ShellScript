@@ -11,9 +11,19 @@ fi
 
 # ----------------------------- VARIABLES ----------------------------- #
 
-read -p "Enter the Ubuntu version (focal, jammy, or noble):" DISTRO
-if [[ -z "$DISTRO" ]]; then
-  DISTRO="$(lsb_release -cs 2>/dev/null || echo noble)"
+if [[ -r /etc/os-release ]]; then
+  # shellcheck source=/dev/null
+  . /etc/os-release
+fi
+
+if [[ -z "${DISTRO:-}" ]]; then
+  if [[ -n "${UBUNTU_CODENAME:-}" ]]; then
+    DISTRO="$UBUNTU_CODENAME"
+  elif [[ "${ID:-}" == ubuntu ]]; then
+    DISTRO="${VERSION_CODENAME:-$(lsb_release -cs 2>/dev/null || echo noble)}"
+  else
+    DISTRO="$(lsb_release -cs 2>/dev/null || echo noble)"
+  fi
 fi
 
 sudo apt-get remove -y docker docker-engine docker.io containerd runc 2>/dev/null || true

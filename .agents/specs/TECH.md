@@ -36,7 +36,7 @@ scope: "*.sh"
 ## Active integrations
 
 - APT, `dpkg`, PPA `add-apt-repository`, GPG key, and `sources.list.d`.
-- Official Docker APT. Codename comes from `docker.sh`'s `read` (fallback `lsb_release -cs`).
+- Official Docker APT. Codename: `UBUNTU_CODENAME` from `/etc/os-release` when set (Ubuntu derivatives); on `ID=ubuntu`, `VERSION_CODENAME` or `lsb_release -cs`; else `lsb_release -cs` or `noble`. Override with `DISTRO` in `docker.sh`.
 - Ngrok APT: suite `bookworm`, key in `/etc/apt/keyrings/ngrok.gpg`.
 - Cursor API: `https://cursor.com/api/download?platform=linux-x64&releaseTrack=stable`.
 - Composer: `https://getcomposer.org/installer`.
@@ -56,8 +56,8 @@ scope: "*.sh"
 
 ## Wine codenames recorded in Scripts
 
-- `UbuntuBasedInstall.sh`: `UBUNTU_CODENAME` from `/etc/os-release` (Mint), else `lsb_release -cs`; WineHQ via `install_winehq_stack` (stable packages before meta, distro fallback).
-- `wine.sh`: fallback `focal`.
+- `UbuntuBasedInstall.sh`: same codename resolution as `docker.sh` (`UBUNTU_CODENAME`, then `VERSION_CODENAME` on Ubuntu, else `lsb_release -cs` / `noble`); WineHQ via `install_winehq_stack` (stable packages before meta, distro fallback).
+- `wine.sh`: same codename resolution; WineHQ `.sources` HTTP check with fallback `noble`. Override with `WINE_CODENAME`.
 
 ## State the agent preserves
 
@@ -66,7 +66,6 @@ scope: "*.sh"
 - `cursor.sh` resolves `debUrl` from the stable API, saves `.deb` to a temp file, and runs `apt install` (in-place upgrade, no purge). `sanitizar_repositorio_cursor`: fixes `cursor.list` with `anysphere.asc` in `/etc/apt/keyrings/cursor.gpg`; if InRelease or key fails, removes the source (avoids `NO_PUBKEY`). `UbuntuBasedInstall.sh` calls the same logic before each `apt update`.
 - `UbuntuServerInstall.sh` writes the VirtualHost on port 80 with `sudo tee`. The Script exits without `reboot`.
 - Scripts do not use `set -euo pipefail`.
-- `wine.sh` keeps fallback `focal` for Lutris installs.
 - `UbuntuBasedInstall.sh` pins MySQL Workbench to 8.0.47 and picks the `.deb` suffix from the codename.
 
 ## Validation
