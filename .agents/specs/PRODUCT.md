@@ -20,7 +20,7 @@ The operator provisions Debian-family Linux. The operator runs a Script at the r
 
 ## Operator inputs
 
-- `docker.sh` detects the Ubuntu codename from `/etc/os-release` (`UBUNTU_CODENAME` on derivatives, `VERSION_CODENAME` on Ubuntu). Optional override: environment variable `DISTRO`.
+- `docker.sh` targets Ubuntu or derivatives (`UBUNTU_CODENAME`). Codename: `DISTRO` override, then `UBUNTU_CODENAME`, `VERSION_CODENAME`, `lsb_release -cs`, `/etc/lsb-release`. Starts the Docker service, adds the invoking user to group `docker`, and verifies access with `sg docker` when possible.
 - `ngrok.sh` asks for the token. The Script does not store a default active token.
 - `DebianBasedInstall.sh` does not collect or store Git identity (install-only).
 - `cursor.sh` downloads the stable `.deb` from the Cursor API and updates with `apt install` (without removing the previous install).

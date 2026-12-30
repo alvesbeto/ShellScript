@@ -36,7 +36,7 @@ scope: "*.sh"
 ## Active integrations
 
 - APT, `dpkg`, PPA `add-apt-repository`, GPG key, and `sources.list.d`.
-- Official Docker APT. Codename: `UBUNTU_CODENAME` from `/etc/os-release` when set (Ubuntu derivatives); on `ID=ubuntu`, `VERSION_CODENAME` or `lsb_release -cs`; else `lsb_release -cs` or `noble`. Override with `DISTRO` in `docker.sh`.
+- Official Docker APT (`docker.asc` keyring, `stable` channel). Codename in `docker.sh`: override `DISTRO`; else `UBUNTU_CODENAME`, then `VERSION_CODENAME`, `lsb_release -cs`, `DISTRIB_CODENAME` from `/etc/lsb-release`; on pure Ubuntu only, final fallback `noble` if all else fail. Packages include Buildx and Compose plugin; `systemctl enable --now docker.service` when systemd is present; `usermod -aG docker` for `id -un` with post-install `sg docker` check.
 - Ngrok APT: suite `bookworm`, key in `/etc/apt/keyrings/ngrok.gpg`.
 - Cursor API: `https://cursor.com/api/download?platform=linux-x64&releaseTrack=stable`.
 - Composer: `https://getcomposer.org/installer`.
