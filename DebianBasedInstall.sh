@@ -12,7 +12,61 @@ fi
 # ----------------------------- VARIABLES ----------------------------- #
 
 USER_HOME=$HOME
-DEBIAN_CODENAME="$(lsb_release -cs 2>/dev/null || echo bookworm)"
+
+DOCKER_DOWNLOAD_URL="https://download.docker.com"
+DOCKER_APT_CHANNEL="stable"
+DOCKER_PACKAGES=(
+  docker-ce
+  docker-ce-cli
+  containerd.io
+  docker-compose-plugin
+  docker-buildx-plugin
+  docker-ce-rootless-extras
+)
+
+if [[ -r /etc/os-release ]]; then
+  # shellcheck source=/dev/null
+  . /etc/os-release
+fi
+
+DOCKER_USER="$(id -un 2>/dev/null || echo "$USER")"
+
+resolve_debian_codename() {
+  if [[ -n "${DEBIAN_CODENAME:-}" ]]; then
+    return 0
+  fi
+
+  if [[ -n "${VERSION_CODENAME:-}" ]]; then
+    DEBIAN_CODENAME="$VERSION_CODENAME"
+    return 0
+  fi
+
+  if command -v lsb_release >/dev/null 2>&1; then
+    DEBIAN_CODENAME="$(lsb_release -cs 2>/dev/null || true)"
+    if [[ -n "$DEBIAN_CODENAME" ]]; then
+      return 0
+    fi
+  fi
+
+  if [[ -r /etc/debian_version ]]; then
+    local debian_major
+    debian_major="$(sed 's/\/.*//' /etc/debian_version | sed 's/\..*//')"
+    case "$debian_major" in
+      13 | 14 | forky) DEBIAN_CODENAME=trixie ;;
+      12) DEBIAN_CODENAME=bookworm ;;
+      11) DEBIAN_CODENAME=bullseye ;;
+      10) DEBIAN_CODENAME=buster ;;
+      9) DEBIAN_CODENAME=stretch ;;
+      8) DEBIAN_CODENAME=jessie ;;
+      *) DEBIAN_CODENAME=bookworm ;;
+    esac
+    return 0
+  fi
+
+  DEBIAN_CODENAME=bookworm
+}
+
+resolve_debian_codename
 
 PPA_LIBRE="ppa:libreoffice/ppa"
 PPA_INKS="ppa:inkscape.dev/stable"
@@ -47,8 +101,6 @@ PACKAGES_TO_INSTALL=(
   php8.1-pgsql php8.1-ldap gcc g++ make balena-etcher-electron code anydesk spotify-client
 )
 
-DOCKER_PACKAGES=(docker-ce docker-ce-cli containerd.io docker-compose-plugin)
-
 apt_refresh() {
   sudo apt update -y
   if [ -f /usr/bin/pkcon ]; then
@@ -70,7 +122,7 @@ configure_wine_repository() {
     codename=bookworm
     url_sources="https://dl.winehq.org/wine-builds/debian/dists/bookworm/winehq-bookworm.sources"
   fi
-  sudo mkdir -pm755 /etc/apt/keyrings
+  sudo install -m 0755 -d /etc/apt/keyrings
   sudo wget -nv -O /etc/apt/keyrings/winehq-archive.key https://dl.winehq.org/wine-builds/winehq.key
   sudo wget -NP /etc/apt/sources.list.d/ "$url_sources"
 }
@@ -123,7 +175,7 @@ configure_wine_repository "$DEBIAN_CODENAME"
 
 sudo mkdir -pm755 /etc/apt/keyrings
 curl -fsSL https://packages.sury.org/php/apt.gpg | sudo gpg --dearmor -o /etc/apt/keyrings/sury-php.gpg
-echo "deb [signed-by=/etc/apt/keyrings/sury-php.gpg] https://packages.sury.org/php/ $(lsb_release -sc) main" | sudo tee /etc/apt/sources.list.d/sury-php.list
+echo "deb [signed-by=/etc/apt/keyrings/sury-php.gpg] https://packages.sury.org/php/ ${DEBIAN_CODENAME} main" | sudo tee /etc/apt/sources.list.d/sury-php.list
 
 sudo install -m 0755 -d /etc/apt/keyrings
 sudo curl -fsSL https://keys.anydesk.com/repos/DEB-GPG-KEY -o /etc/apt/keyrings/keys.anydesk.com.asc
@@ -153,16 +205,23 @@ sudo dpkg-reconfigure libdvd-pkg
 
 sudo apt install -y --install-recommends winehq-stable
 
+## Docker Engine (official APT)
 sudo apt-get remove -y docker docker-engine docker.io containerd runc 2>/dev/null || true
-sudo mkdir -p /etc/apt/keyrings
-curl -fsSL https://download.docker.com/linux/debian/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
-echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list >/dev/null
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL "$DOCKER_DOWNLOAD_URL/linux/debian/gpg" -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] $DOCKER_DOWNLOAD_URL/linux/debian $DEBIAN_CODENAME $DOCKER_APT_CHANNEL" | sudo tee /etc/apt/sources.list.d/docker.list >/dev/null
 apt_refresh
 for package_name in "${DOCKER_PACKAGES[@]}"; do
-  sudo apt install "$package_name" -y
+  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y "$package_name"
 done
+if command -v systemctl >/dev/null 2>&1; then
+  sudo systemctl enable --now docker.service 2>/dev/null || true
+fi
 getent group docker >/dev/null || sudo groupadd docker
-sudo usermod -aG docker "$USER"
+if ! id -nG "$DOCKER_USER" | grep -qw docker; then
+  sudo usermod -aG docker "$DOCKER_USER"
+fi
 
 sudo update-alternatives --set editor /usr/bin/code
 

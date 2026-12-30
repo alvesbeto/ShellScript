@@ -12,13 +12,14 @@ fi
 read -p "Enter your authentication token:" KEY_TOKEN
 
 for package_name in ca-certificates curl gnupg; do
-  sudo apt install -y "$package_name"
+  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y "$package_name"
 done
-sudo mkdir -pm755 /etc/apt/keyrings
+sudo install -m 0755 -d /etc/apt/keyrings
 curl -fsSL https://ngrok-agent.s3.amazonaws.com/ngrok.asc | sudo gpg --dearmor -o /etc/apt/keyrings/ngrok.gpg
+sudo chmod a+r /etc/apt/keyrings/ngrok.gpg
 echo "deb [signed-by=/etc/apt/keyrings/ngrok.gpg] https://ngrok-agent.s3.amazonaws.com bookworm main" | sudo tee /etc/apt/sources.list.d/ngrok.list
-sudo apt update -y
-sudo apt install -y ngrok
+sudo apt-get update -y
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y ngrok
 
 ngrok config add-authtoken "$KEY_TOKEN"
 

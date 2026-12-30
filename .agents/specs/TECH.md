@@ -36,7 +36,7 @@ scope: "*.sh"
 ## Active integrations
 
 - APT, `dpkg`, PPA `add-apt-repository`, GPG key, and `sources.list.d`.
-- Official Docker APT (`docker.asc` keyring, `stable` channel). Codename in `docker.sh`: override `DISTRO`; else `UBUNTU_CODENAME`, then `VERSION_CODENAME`, `lsb_release -cs`, `DISTRIB_CODENAME` from `/etc/lsb-release`; on pure Ubuntu only, final fallback `noble` if all else fail. Packages include Buildx and Compose plugin; `systemctl enable --now docker.service` when systemd is present; `usermod -aG docker` for `id -un` with post-install `sg docker` check.
+- Official Docker APT (`docker.asc` keyring, `stable` channel) in `docker.sh` and inline block in `DebianBasedInstall.sh` (Ubuntu vs Debian URL). Codename: `docker.sh` uses `DISTRO` / Ubuntu chain; `DebianBasedInstall.sh` uses `DEBIAN_CODENAME` with `VERSION_CODENAME`, `lsb_release -cs`, and `/etc/debian_version` mapping (get.docker.com-style). Packages include Buildx and Compose plugin; `systemctl enable --now docker.service`; `usermod -aG docker` for `id -un`. `rmContainer.sh` retries via `sg docker` when the user is in group `docker` but the current shell is not.
 - Ngrok APT: suite `bookworm`, key in `/etc/apt/keyrings/ngrok.gpg`.
 - Cursor API: `https://cursor.com/api/download?platform=linux-x64&releaseTrack=stable`.
 - Composer: `https://getcomposer.org/installer`.
@@ -56,8 +56,8 @@ scope: "*.sh"
 
 ## Wine codenames recorded in Scripts
 
-- `UbuntuBasedInstall.sh`: same codename resolution as `docker.sh` (`UBUNTU_CODENAME`, then `VERSION_CODENAME` on Ubuntu, else `lsb_release -cs` / `noble`); WineHQ via `install_winehq_stack` (stable packages before meta, distro fallback).
-- `wine.sh`: same codename resolution; WineHQ `.sources` HTTP check with fallback `noble`. Override with `WINE_CODENAME`.
+- `UbuntuBasedInstall.sh`: `resolve_ubuntu_codename` (same chain as `docker.sh`, including `DISTRO` and `/etc/lsb-release`); WineHQ via `install_winehq_stack` (stable packages before meta, distro fallback).
+- `wine.sh`: `resolve_wine_codename` (override `WINE_CODENAME` or `DISTRO`, then Ubuntu chain); WineHQ `.sources` HTTP check with fallback `noble`.
 
 ## State the agent preserves
 

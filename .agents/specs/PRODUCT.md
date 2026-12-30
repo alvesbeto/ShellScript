@@ -25,7 +25,8 @@ The operator provisions Debian-family Linux. The operator runs a Script at the r
 - `DebianBasedInstall.sh` does not collect or store Git identity (install-only).
 - `cursor.sh` downloads the stable `.deb` from the Cursor API and updates with `apt install` (without removing the previous install).
 - `UbuntuServerInstall.sh` asks for the domain. An empty domain exits the Script.
-- `rmContainer.sh` requires the container ID in `$1`.
+- `rmContainer.sh` requires the container ID in `$1` and uses `sg docker` when the user is in group `docker` but the shell session is not.
+- `DebianBasedInstall.sh` installs Docker Engine from the official Debian APT repository with the same package set and daemon/group steps as `docker.sh`.
 
 ## Behavior by group
 
@@ -39,7 +40,7 @@ The operator provisions Debian-family Linux. The operator runs a Script at the r
 - `claude-code.sh`: installs `claude-code` from Anthropic's stable APT repository.
 - `UbuntuBasedInstall.sh`: Flatpak catalog (Postman, VS Code, Termius, FileZilla, Steam, Spotify, Discord, ATLauncher, LM Studio, OBS, Telegram, OpenCode, Bruno) and FlatPark (Antigravity + Antigravity IDE); LibreOffice outside the catalog; covers Linux Mint in the same script.
 - `zsh.sh`: sets Zsh as the shell and copies `p10k configure` to the clipboard.
-- `wine.sh`: detects the Ubuntu codename like `docker.sh`; WineHQ `.sources` falls back to `noble` when the URL is missing. Creates a 32-bit Wine prefix in `$HOME/.wine`. Optional override: `WINE_CODENAME`.
+- `wine.sh`: `resolve_wine_codename` (optional `WINE_CODENAME` or `DISTRO`, else the same chain as `docker.sh`); WineHQ `.sources` falls back to `noble` when the URL is missing. Creates a 32-bit Wine prefix in `$HOME/.wine`.
 
 ## Acceptance criteria for the current catalog
 
